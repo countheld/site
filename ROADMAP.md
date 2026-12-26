@@ -1,0 +1,10 @@
+# Roadmap: site
+
+`[x]` done and checked, `[~]` partly, `[ ]` not started. **Update this file with every change.**
+
+- [ ] 1.1 Reading the checker's file, and refusing one with gaps
+- [ ] 1.2 A list page and a page for each vault
+- [ ] 1.3 Automatic checks on every change
+- [ ] 1.4 Online, and read again once a day
+- [ ] 1.5 How each vault's numbers changed over time
+- [ ] 1.6 Other languages

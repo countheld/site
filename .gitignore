@@ -1,0 +1,6 @@
+.env*
+*.test
+*.out
+*.exe
+/public/
+/latest.json
