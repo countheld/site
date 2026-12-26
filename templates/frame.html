@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{template "title" .}}</title>
+<meta name="description" content="{{template "about" .}}">
+<link rel="icon" href="{{.Root}}icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{.Root}}style.css">
+</head>
+<body>
+<header><a class="name" href="{{if .Root}}{{.Root}}{{else}}./{{end}}">Countheld</a><nav><a href="{{.Root}}#how">How it works</a><a href="https://github.com/countheld">Code</a></nav></header>
+<main>{{template "main" .}}</main>
+<footer>
+<p>Last read {{date .Read}}. The numbers are read again once a day.</p>
+<p>Everything here comes from the public Stellar network. It is not financial advice, and a listing is neither a warning nor a recommendation.</p>
+<p><a href="{{.Root}}data.json">The numbers as a file</a> <a href="https://github.com/countheld/registry/issues">Tell us about a mistake</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{{define "title"}}{{.Page.Vault.Name}} - Countheld{{end}}
+{{define "about"}}What {{.Page.Vault.Name}} says it has, and how much of it can be seen on the Stellar network.{{end}}
+{{define "main"}}{{$v := .Page.Vault}}{{$page := .Page}}
+<section class="top">
+<p class="back"><a href="{{.Root}}">All vaults</a></p>
+<h1>{{$v.Name}}</h1>
+<p>{{$v.Manager}}</p>
+</section>
+{{with $page.Report}}{{$asset := .Asset.Symbol}}
+<section class="count">
+<p class="big"><b>{{if .AlsoSeen}}At least {{end}}{{percent .}}</b> of the money can be seen</p>
+<div class="tape tall" aria-hidden="true">{{range $page.Tape}}<i class="{{.Class}}" style="width:{{.Width}}%"></i>{{end}}</div>
+<table>
+<tr class="total"><th scope="row">The vault says it has</th><td>{{.Claimed.Full}} {{$asset}}</td></tr>
+{{range $page.Tape}}<tr><th scope="row"><span class="swatch {{.Class}}"></span>{{.Name}}</th><td>{{.Amount.Full}}</td></tr>
+{{end}}<tr class="total"><th scope="row"><span class="swatch"></span>Not shown{{if .AlsoSeen}}, at most{{end}}</th><td>{{.NotShown.Full}}</td></tr>
+</table>
+{{if not .NotShown.Zero}}<p class="note">"Not shown" does not mean the money is gone. It means this check cannot see where it is.</p>{{end}}
+</section>
+{{if .AlsoSeen}}<section><h2>Other tokens in the same wallets</h2>
+<p>These may be part of the money too. We do not guess what they are worth, so they are not counted above.</p>
+<table>{{range .AlsoSeen}}<tr><th scope="row">{{.Token.Symbol}}</th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}
+{{with .Loans}}<section><h2>The money is lent out</h2>
+<p>This is what the lending contracts themselves say. They do not show whether a borrower has paid some other way.</p>
+<table>
+<tr><th scope="row">Still owed, by {{.Owing}} pools</th><td>{{.Owed.Full}} {{$asset}}</td></tr>
+<tr><th scope="row">Of that, past the end date, in {{.PastEnd}} pools</th><td>{{.PastEndOwed.Full}}</td></tr>
+<tr><th scope="row">Marked as repaid so far</th><td>{{.Repaid.Full}}</td></tr>
+</table></section>{{end}}
+{{else}}<section class="count"><p class="big">This vault could not be read this time.</p><p>That says nothing about the vault. The check runs again tomorrow.</p></section>{{end}}
+<section><h2>Where the total comes from</h2>
+<p>{{$v.Total}}</p>
+<ul class="links">{{range $v.Evidence}}<li><a href="{{.Link}}">{{.Shows}}</a></li>{{end}}</ul>
+</section>
+<section><h2>Look for yourself</h2>
+<ul class="links"><li>Vault <a href="{{explorer $v.Contract}}">{{short $v.Contract}}</a></li>
+{{with $page.Report}}{{range .Wallets}}<li>Linked wallet <a href="{{explorer .}}">{{short .}}</a></li>{{end}}
+{{range .Places}}<li>Contract that holds money for it <a href="{{explorer .Contract}}">{{short .Contract}}</a></li>{{end}}
+<li>Read at ledger {{.Ledger}}, {{date .Time}}</li>{{end}}</ul>
+</section>
+{{end}}

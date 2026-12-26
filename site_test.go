@@ -1,0 +1,254 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/countheld/registry"
+)
+
+func amount(t *testing.T, s string) Amount {
+	t.Helper()
+	var a Amount
+	if err := a.UnmarshalText([]byte(s)); err != nil {
+		t.Fatal(err)
+	}
+	return a
+}
+
+func TestAmounts(t *testing.T) {
+	for _, tt := range []struct{ in, full, brief string }{
+		{"0", "0.00", "0"},
+		{"0.0000001", "0.00", "under 1"},
+		{"999.999", "999.99", "999"}, // never rounded up
+		{"151546.3138456", "151,546.31", "151,546"},
+		{"999999.99", "999,999.99", "999,999"},
+		{"1000000", "1,000,000.00", "1 million"},
+		{"37208278.589555", "37,208,278.58", "37.2 million"},
+		{"93884806.5", "93,884,806.50", "93.88 million"},
+		{"1999999999", "1,999,999,999.00", "1.99 billion"},
+		{"123456789012345678.99", "123,456,789,012,345,678.99", "123,456,789.01 billion"},
+	} {
+		a := amount(t, tt.in)
+		if a.Full() != tt.full {
+			t.Errorf("%s: full is %q, want %q", tt.in, a.Full(), tt.full)
+		}
+		if brief := a.Brief(); brief != tt.brief {
+			t.Errorf("%s: brief is %q, want %q", tt.in, brief, tt.brief)
+		}
+	}
+	for _, bad := range []string{"", "abc", "1/2", "1e9", "1,000"} {
+		if err := new(Amount).UnmarshalText([]byte(bad)); err == nil {
+			t.Errorf("%q was taken for an amount", bad)
+		}
+	}
+}
+
+// file is a checker's file with one vault in it.
+func file(claimed, contract, wallets, others, notShown string) string {
+	return `[{"id":"a","report":{"ledger":5,"time":"2026-12-26T14:00:00Z","asset":{"symbol":"USDC"},"claimed":"` + claimed +
+		`","in_contract":"` + contract + `","in_wallets":"` + wallets + `","in_others":"` + others + `","not_shown":"` + notShown +
+		`","wallets":[],"places":[],"also_seen":[]}}]`
+}
+
+func one(t *testing.T, raw string) *Report {
+	t.Helper()
+	results, err := readResults(strings.NewReader(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return results["a"].Report
+}
+
+func TestSeen(t *testing.T) {
+	for name, tt := range map[string]struct {
+		raw  string
+		want float64
+	}{
+		"half":                        {file("100", "50", "0", "0", "50"), 50},
+		"all":                         {file("100", "100", "0", "0", "0"), 100},
+		"nearly all is not all":       {file("1000000", "999999", "0", "0", "1"), 99.9},
+		"nothing":                     {file("100", "0", "0", "0", "100"), 0},
+		"nothing claimed":             {file("0", "0", "0", "0", "0"), 0},
+		"a wallet with more than all": {file("100", "0", "900", "0", "0"), 100},
+	} {
+		if got := one(t, tt.raw).Seen(); got != tt.want {
+			t.Errorf("%s: got %v, want %v", name, got, tt.want)
+		}
+	}
+}
+
+func TestTapeNeverRunsOffThePage(t *testing.T) {
+	for _, raw := range []string{file("100", "20", "30", "10", "40"), file("100", "20", "900", "50", "0"), file("0", "0", "5", "0", "0")} {
+		page := vaultPage{Report: one(t, raw)}
+		total := 0.0
+		for _, piece := range page.Tape() {
+			if piece.Width < 0 {
+				t.Errorf("%s is %v wide", piece.Name, piece.Width)
+			}
+			total += piece.Width
+		}
+		if total > page.Report.Seen()+0.001 {
+			t.Errorf("the pieces add up to %v, and only %v can be seen", total, page.Report.Seen())
+		}
+	}
+}
+
+func TestBadFilesAreRefused(t *testing.T) {
+	good := file("100", "50", "0", "0", "50")
+	if one(t, good) == nil {
+		t.Fatal("the good file was refused")
+	}
+	for name, raw := range map[string]string{
+		"not JSON":               "oops",
+		"cut off":                good[:len(good)-5],
+		"empty list":             "[]",
+		"nothing could be read":  `[{"id":"a","error":"busy"}]`,
+		"no report, no error":    `[{"id":"a"}]`,
+		"report and error":       strings.Replace(good, `{"id":"a",`, `{"id":"a","error":"x",`, 1),
+		"missing amount":         strings.Replace(good, `"not_shown":"50",`, "", 1),
+		"below zero":             strings.Replace(good, `"not_shown":"50"`, `"not_shown":"-50"`, 1),
+		"missing time":           strings.Replace(good, `"time":"2026-12-26T14:00:00Z",`, "", 1),
+		"missing ledger":         strings.Replace(good, `"ledger":5,`, "", 1),
+		"other token, no amount": strings.Replace(good, `"also_seen":[]`, `"also_seen":[{"token":{"symbol":"X"}}]`, 1),
+		"loans, no amount":       strings.Replace(good, `"also_seen":[]`, `"also_seen":[],"loans":{"pools_owing":1}`, 1),
+	} {
+		if _, err := readResults(strings.NewReader(raw)); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}
+
+func TestJoin(t *testing.T) {
+	results := map[string]Result{"a": {ID: "a", Error: "x"}, "b": {ID: "b", Error: "x"}}
+	pages, err := join([]registry.Vault{{ID: "a", Name: "zebra"}, {ID: "b", Name: "Apple"}}, results)
+	if err != nil || pages[0].Vault.Name != "Apple" {
+		t.Errorf("got %v, %v", pages, err)
+	}
+	if _, err := join([]registry.Vault{{ID: "c"}}, results); err == nil {
+		t.Error("a vault the checker's file does not have was accepted")
+	}
+}
+
+func contents(t *testing.T, path ...string) string {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(path...))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(raw)
+}
+
+func TestPages(t *testing.T) {
+	raw := strings.Replace(file("37000000", "1000000", "2000000", "0", "34000000"), `"wallets":[],"places":[],"also_seen":[]`,
+		`"wallets":["GDJ7WZYSJOD635OOC2VXJUGCZBQAGSGFYG4Q6FL3A62JVPBE2NVISXAJ"],"places":[],
+		"also_seen":[{"token":{"symbol":"<b>ABC</b>"},"amount":"5"}],
+		"loans":{"pools_owing":3,"owed":"7","pools_past_end":2,"past_end_owed":"6","repaid":"1"}`, 1)
+	contract := "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"
+	pages := []vaultPage{
+		{Vault: registry.Vault{ID: "a", Name: "Vault A", Manager: "Maker", Contract: contract, Total: "It adds things up.",
+			Evidence: []registry.Evidence{{Shows: "Proof", Link: "https://example.com/proof"}}}, Report: one(t, raw)},
+		{Vault: registry.Vault{ID: "b", Name: "Vault B", Contract: contract}},
+	}
+	dir := t.TempDir()
+	if err := build(dir, pages); err != nil {
+		t.Fatal(err)
+	}
+	for page, wants := range map[string][]string{
+		"index.html": {"Vault A", "37 million USDC", "At least 8.1%", "lent out", "Vault B", "Could not be read this time", "26 December 2026, 14:00 UTC"},
+		"vault/a/index.html": {"At least 8.1%", "34,000,000.00", "Not shown, at most", "&lt;b&gt;ABC", "by 3 pools", "in 2 pools",
+			"It adds things up.", "https://example.com/proof", "public/account/GDJ7WZ", "public/contract/CCL3WI", "does not mean the money is gone"},
+		"vault/b/index.html": {"could not be read this time", "says nothing about the vault"},
+	} {
+		got := contents(t, dir, page)
+		for _, want := range wants {
+			if !strings.Contains(got, want) {
+				t.Errorf("%s does not have %q", page, want)
+			}
+		}
+		if strings.Contains(got, "ZgotmplZ") {
+			t.Errorf("%s has a value that was blocked", page)
+		}
+	}
+	if strings.Contains(contents(t, dir, "vault/b/index.html"), "0.00") {
+		t.Error("a vault that could not be read shows a zero")
+	}
+	contents(t, dir, "style.css")
+	contents(t, dir, "icon.svg")
+}
+
+// TestLinksInsideTheSite follows every link that stays on the site.
+func TestLinksInsideTheSite(t *testing.T) {
+	dir := t.TempDir()
+	page := vaultPage{Vault: registry.Vault{ID: "a", Name: "A", Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: one(t, file("1", "1", "0", "0", "0"))}
+	if err := build(dir, []vaultPage{page}); err != nil {
+		t.Fatal(err)
+	}
+	link := regexp.MustCompile(`(?:href|src)="([^"]*)"`)
+	for _, from := range []string{"index.html", "vault/a/index.html"} {
+		for _, m := range link.FindAllStringSubmatch(contents(t, dir, from), -1) {
+			to, _, _ := strings.Cut(m[1], "#")
+			if strings.HasPrefix(to, "https://") || to == "data.json" || strings.HasSuffix(to, "/data.json") {
+				continue
+			}
+			target := filepath.Join(dir, filepath.Dir(from), to)
+			if _, err := os.Stat(target); err != nil {
+				t.Errorf("%s links to %q, which is not there", from, m[1])
+			}
+		}
+	}
+}
+
+// TestNothingComesFromOtherSites keeps visitors from being tracked.
+func TestNothingComesFromOtherSites(t *testing.T) {
+	for _, name := range []string{"templates/frame.html", "templates/index.html", "templates/vault.html", "static/style.css"} {
+		raw, err := files.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, bad := range []string{"<script", "@import", "url(", "src=", "<iframe"} {
+			if strings.Contains(string(raw), bad) {
+				t.Errorf("%s has %s", name, bad)
+			}
+		}
+	}
+}
+
+func TestWordsThatAccuse(t *testing.T) {
+	accusing := regexp.MustCompile(`(?i)\b(fraud|fake|scam|missing|stolen|suspicious|ponzi)\b`)
+	for _, name := range []string{"templates/frame.html", "templates/index.html", "templates/vault.html"} {
+		raw, _ := files.ReadFile(name)
+		if word := accusing.Find(raw); word != nil {
+			t.Errorf("%s says %q", name, word)
+		}
+	}
+}
+
+func TestRun(t *testing.T) {
+	vaults, err := registry.All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	parts := []string{}
+	for _, v := range vaults {
+		parts = append(parts, strings.Replace(strings.TrimSuffix(strings.TrimPrefix(file("100", "50", "0", "0", "50"), "["), "]"), `"id":"a"`, `"id":"`+v.ID+`"`, 1))
+	}
+	dir := t.TempDir()
+	data, out := filepath.Join(dir, "in.json"), filepath.Join(dir, "out")
+	raw := "[" + strings.Join(parts, ",") + "]"
+	if err := os.WriteFile(data, []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := run(data, out); err != nil {
+		t.Fatal(err)
+	}
+	if contents(t, out, "data.json") != raw {
+		t.Error("data.json is not what the checker wrote")
+	}
+	if err := run(filepath.Join(dir, "nope.json"), out); err == nil {
+		t.Error("no error for a file that is not there")
+	}
+}

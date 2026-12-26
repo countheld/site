@@ -1,0 +1,182 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"math/big"
+	"strings"
+	"time"
+)
+
+// Amount is an exact number of tokens, as the checker writes it.
+type Amount struct{ value *big.Rat }
+
+// UnmarshalText reads an amount such as "1234.5".
+func (a *Amount) UnmarshalText(text []byte) error {
+	value, ok := new(big.Rat).SetString(string(text))
+	if !ok || strings.ContainsAny(string(text), "/eE") {
+		return fmt.Errorf("%q is not an amount", text)
+	}
+	a.value = value
+	return nil
+}
+
+// Zero says whether there is nothing.
+func (a Amount) Zero() bool { return a.value.Sign() == 0 }
+
+// Full writes the amount with two decimals, such as "1,234.50". It never rounds up.
+func (a Amount) Full() string {
+	whole, cents := cut(a.value, 2)
+	return group(whole) + "." + cents
+}
+
+// Brief writes the amount in few digits, such as "37.2 million". It never rounds up.
+func (a Amount) Brief() string {
+	for _, unit := range []struct {
+		size int64
+		name string
+	}{{1_000_000_000, "billion"}, {1_000_000, "million"}} {
+		if size := new(big.Rat).SetInt64(unit.size); a.value.Cmp(size) >= 0 {
+			whole, rest := cut(new(big.Rat).Quo(a.value, size), 2)
+			whole = group(whole)
+			if rest = strings.TrimRight(rest, "0"); rest != "" {
+				whole += "." + rest
+			}
+			return whole + " " + unit.name
+		}
+	}
+	whole, _ := cut(a.value, 0)
+	if whole == "0" && !a.Zero() {
+		return "under 1"
+	}
+	return group(whole)
+}
+
+// cut returns the digits before and after the decimal point, and drops the ones that do not fit.
+func cut(r *big.Rat, decimals int) (whole, rest string) {
+	scale := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(decimals)), nil)
+	n := new(big.Int).Mul(r.Num(), scale)
+	n.Quo(n, r.Denom())
+	digits := fmt.Sprintf("%0*s", decimals+1, n.String())
+	return digits[:len(digits)-decimals], digits[len(digits)-decimals:]
+}
+
+func group(digits string) string {
+	for i := len(digits) - 3; i > 0; i -= 3 {
+		digits = digits[:i] + "," + digits[i:]
+	}
+	return digits
+}
+
+// Token is a token's name.
+type Token struct {
+	Symbol string `json:"symbol"`
+}
+
+// Report is what the checker found out about one vault.
+type Report struct {
+	Ledger     uint32    `json:"ledger"`
+	Time       time.Time `json:"time"`
+	Asset      Token     `json:"asset"`
+	Claimed    Amount    `json:"claimed"`
+	InContract Amount    `json:"in_contract"`
+	InWallets  Amount    `json:"in_wallets"`
+	InOthers   Amount    `json:"in_others"`
+	NotShown   Amount    `json:"not_shown"`
+	Wallets    []string  `json:"wallets"`
+	Places     []struct {
+		Contract string `json:"contract"`
+		Amount   Amount `json:"amount"`
+	} `json:"places"`
+	AlsoSeen []struct {
+		Token  Token  `json:"token"`
+		Amount Amount `json:"amount"`
+	} `json:"also_seen"`
+	Loans *struct {
+		Owing       int    `json:"pools_owing"`
+		Owed        Amount `json:"owed"`
+		PastEnd     int    `json:"pools_past_end"`
+		PastEndOwed Amount `json:"past_end_owed"`
+		Repaid      Amount `json:"repaid"`
+	} `json:"loans"`
+}
+
+// part is how much of the claim an amount is, from 0 to 100. It is cut to one decimal, so only all of it is 100.
+func (r Report) part(amount *big.Rat) float64 {
+	if r.Claimed.value.Sign() <= 0 {
+		return 0
+	}
+	share := new(big.Rat).Quo(amount, r.Claimed.value)
+	n := new(big.Int).Mul(share.Num(), big.NewInt(1000))
+	n.Quo(n, share.Denom())
+	return min(max(float64(n.Int64())/10, 0), 100)
+}
+
+// Seen is how much of the claim can be seen, from 0 to 100.
+func (r Report) Seen() float64 {
+	return r.part(new(big.Rat).Sub(r.Claimed.value, r.NotShown.value))
+}
+
+// Result is one vault in the checker's file: a report, or the reason there is none.
+type Result struct {
+	ID     string  `json:"id"`
+	Report *Report `json:"report"`
+	Error  string  `json:"error"`
+}
+
+// readResults reads the checker's file. It refuses a file where nothing could be read, so a bad day at the server does
+// not replace a good page with an empty one.
+func readResults(r io.Reader) (map[string]Result, error) {
+	var list []Result
+	if err := json.NewDecoder(r).Decode(&list); err != nil {
+		return nil, fmt.Errorf("reading the checker's file: %w", err)
+	}
+	results := map[string]Result{}
+	good := 0
+	for _, result := range list {
+		if (result.Report == nil) == (result.Error == "") {
+			return nil, fmt.Errorf("%s: want a report or an error, and only one of them", result.ID)
+		}
+		if result.Report != nil {
+			if err := result.Report.complete(); err != nil {
+				return nil, fmt.Errorf("%s: %w", result.ID, err)
+			}
+			good++
+		}
+		results[result.ID] = result
+	}
+	if good == 0 {
+		return nil, errors.New("no vault could be read, so the page stays as it was")
+	}
+	return results, nil
+}
+
+// complete makes sure no amount was left out, because a missing amount must not look like zero.
+func (r Report) complete() error {
+	amounts := map[string]Amount{
+		"claimed": r.Claimed, "in_contract": r.InContract, "in_wallets": r.InWallets, "in_others": r.InOthers, "not_shown": r.NotShown,
+	}
+	for _, place := range r.Places {
+		amounts["place "+place.Contract] = place.Amount
+	}
+	for _, token := range r.AlsoSeen {
+		amounts["token "+token.Token.Symbol] = token.Amount
+	}
+	if l := r.Loans; l != nil {
+		amounts["owed"], amounts["past_end_owed"], amounts["repaid"] = l.Owed, l.PastEndOwed, l.Repaid
+	}
+	for name, amount := range amounts {
+		if amount.value == nil {
+			return fmt.Errorf("%s is missing", name)
+		}
+		if amount.value.Sign() < 0 {
+			return fmt.Errorf("%s is below zero", name)
+		}
+	}
+	if r.Ledger == 0 || r.Time.IsZero() {
+		return errors.New("the ledger or the time is missing")
+	}
+	return nil
+}

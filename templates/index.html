@@ -1,0 +1,28 @@
+{{define "title"}}Countheld: is the money in the vault?{{end}}
+{{define "about"}}See what Stellar vaults say they have, and how much of it anyone can see on the network.{{end}}
+{{define "main"}}
+<section class="top">
+<h1>Is the money in the vault?</h1>
+<p>A vault takes people's money and invests it. Here is what each Stellar vault says it has, and how much of that anyone can see.</p>
+<p class="key"><span class="swatch seen"></span> Can be seen <span class="swatch"></span> Not shown</p>
+</section>
+<ul class="vaults">
+{{range .Vaults}}<li><a href="vault/{{.Vault.ID}}/">
+<h2>{{.Vault.Name}}</h2><p class="by">{{.Vault.Manager}}</p>
+{{with .Report}}<p class="claim">Says it has <b>{{.Claimed.Brief}} {{.Asset.Symbol}}</b></p>
+<div class="tape" aria-hidden="true"><i class="seen" style="width:{{.Seen}}%"></i></div>
+<p class="seen-line"><b>{{if .AlsoSeen}}At least {{end}}{{percent .}}</b> can be seen{{if .Loans}}. The money is lent out{{end}}{{if .AlsoSeen}}. Other tokens were seen too, with no price{{end}}</p>
+{{else}}<p class="claim">Could not be read this time</p>{{end}}
+</a></li>
+{{end}}</ul>
+<section class="how" id="how">
+<h2>How it works</h2>
+<dl>
+<div><dt>We read what the vault says</dt><dd>Every vault has a contract on Stellar that reports a total. Some contracts work it out. In others, a person sets part of it.</dd></div>
+<div><dt>We look for the money</dt><dd>We count what is in the vault's own contract, in wallets that the contract names, and in other contracts that confirm they hold it.</dd></div>
+<div><dt>We show the difference</dt><dd>The rest is "not shown". It may be invested somewhere this check cannot see, like a bank or another network. It does not mean the money is gone.</dd></div>
+</dl>
+<p>Before you put money in a vault with a large part not shown, ask its manager where that part is.</p>
+<p>Any Stellar vault that takes money from the public and reports a total can be listed. <a href="https://github.com/countheld/registry">Add one</a>, or <a href="https://github.com/countheld/checker">run the check yourself</a>. It is free and needs no wallet.</p>
+</section>
+{{end}}
