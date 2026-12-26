@@ -4,7 +4,7 @@
 
 - [x] 1.1 Reading the checker's file, and refusing one with gaps (26 Dec 2026)
 - [x] 1.2 A list page and a page for each vault (26 Dec 2026)
-- [ ] 1.3 Automatic checks on every change
+- [x] 1.3 Automatic checks on every change (26 Dec 2026)
 - [ ] 1.4 Online, and read again once a day
 - [ ] 1.5 How each vault's numbers changed over time
 - [ ] 1.6 Other languages
