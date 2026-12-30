@@ -9,7 +9,7 @@ require (
 	github.com/countheld/checker v0.0.0-20261230120250-8601a6a969c3 // indirect
 	github.com/creachadair/jrpc2 v1.2.0 // indirect
 	github.com/creachadair/mds v0.13.4 // indirect
-	github.com/klauspost/compress v1.17.6 // indirect
+	github.com/klauspost/compress v1.20.5 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/stellar/go-stellar-sdk v0.9.0 // indirect
 	github.com/stellar/go-xdr v0.0.0-20260806060815-dc590f17552a // indirect
