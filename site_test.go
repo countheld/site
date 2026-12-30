@@ -395,3 +395,25 @@ func TestRun(t *testing.T) {
 		t.Error("no error for a file that is not there")
 	}
 }
+
+// A wallet can hold shares of a vault that is on the list itself. Their worth depends on that vault, so the page says
+// which one they are of.
+func TestSharesOfAListedVaultAreNamed(t *testing.T) {
+	seen := `"also_seen":[{"token":{"symbol":"shA","contract":"CVAULTA"},"amount":"5"},{"token":{"symbol":"ABC","contract":"CANOTHER"},"amount":"6"}]`
+	raw := strings.Replace(file("100", "0", "0", "0", "100"), `"also_seen":[]`, seen, 1)
+	dir := t.TempDir()
+	pages := []vaultPage{
+		{Vault: registry.Vault{ID: "a", Name: "Vault A", Contract: "CVAULTA"}},
+		{Vault: registry.Vault{ID: "b", Name: "Vault B", Contract: "CVAULTB"}, Report: one(t, raw)},
+	}
+	if err := build(dir, pages, nil); err != nil {
+		t.Fatal(err)
+	}
+	got := contents(t, dir, "vault/b/index.html")
+	if want := `shares of <a href="../a/">Vault A</a>, a vault on this list`; !strings.Contains(got, want) {
+		t.Errorf("the page does not say %q", want)
+	}
+	if strings.Count(got, "a vault on this list") != 1 {
+		t.Error("a token that is no vault was called one")
+	}
+}

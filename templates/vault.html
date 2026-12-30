@@ -22,7 +22,7 @@
 </section>
 {{if .AlsoSeen}}<section><h2>Other tokens in the same wallets</h2>
 <p>These are in the wallets, or put into Blend pools by them, and may be part of the money too. We do not guess what they are worth, so they are not counted above.</p>
-<table>{{range .AlsoSeen}}<tr><th scope="row">{{.Token.Symbol}}</th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}
+<table>{{range .AlsoSeen}}<tr><th scope="row">{{.Token.Symbol}}{{with index $.Listed .Token.Contract}}: shares of <a href="../{{.ID}}/">{{.Name}}</a>, a vault on this list{{end}}</th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}
 {{if .AlsoOwed}}<section><h2>Other tokens those wallets have borrowed</h2>
 <p>This is owed back to Blend lending pools. We do not guess what it is worth, so it is not taken off above.</p>
 <table>{{range .AlsoOwed}}<tr><th scope="row">{{.Token.Symbol}}</th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}
