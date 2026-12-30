@@ -12,3 +12,4 @@
 - [x] 1.8 The part of a total the vault's operator can set, and when they last did, on each vault's page (30 Dec 2026)
 - [x] 1.9 Saying when a vault's code changed, and telling the maintainer (30 Dec 2026)
 - [x] 1.10 Which token each vault is counted in, on its page (30 Dec 2026)
+- [x] 1.11 Instructions that also work in Windows PowerShell (30 Dec 2026)

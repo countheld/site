@@ -26,7 +26,7 @@ The numbers come from the [checker](https://github.com/countheld/checker). The l
 You need [Go](https://go.dev/dl/).
 
 ```sh
-go tool checker -json > latest.json   # reads every vault, takes about a minute
+go tool checker -json -out latest.json   # reads every vault, takes about a minute
 go run .                              # writes the site to public/
 ```
 
