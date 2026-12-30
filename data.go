@@ -122,17 +122,19 @@ func (h ByHand) check() error {
 
 // Report is what the checker found out about one vault.
 type Report struct {
-	Ledger     uint32    `json:"ledger"`
-	Time       time.Time `json:"time"`
-	Asset      Token     `json:"asset"`
-	Claimed    Amount    `json:"claimed"`
-	InContract Amount    `json:"in_contract"`
-	InWallets  Amount    `json:"in_wallets"`
-	InOthers   Amount    `json:"in_others"`
-	Borrowed   Amount    `json:"borrowed"`
-	NotShown   Amount    `json:"not_shown"`
-	Wallets    []string  `json:"wallets"`
-	Places     []struct {
+	Ledger      uint32    `json:"ledger"`
+	Time        time.Time `json:"time"`
+	Code        string    `json:"code"`
+	CodeChanged bool      `json:"code_changed"` // the vault no longer runs the code its registry entry was written against
+	Asset       Token     `json:"asset"`
+	Claimed     Amount    `json:"claimed"`
+	InContract  Amount    `json:"in_contract"`
+	InWallets   Amount    `json:"in_wallets"`
+	InOthers    Amount    `json:"in_others"`
+	Borrowed    Amount    `json:"borrowed"`
+	NotShown    Amount    `json:"not_shown"`
+	Wallets     []string  `json:"wallets"`
+	Places      []struct {
 		Contract string `json:"contract"`
 		Amount   Amount `json:"amount"`
 	} `json:"places"`
@@ -251,6 +253,9 @@ func (r Report) complete() error {
 	}
 	if r.Ledger == 0 || r.Time.IsZero() {
 		return errors.New("the ledger or the time is missing")
+	}
+	if r.Code == "" { // with no code given, "not changed" would mean nothing
+		return errors.New("the code the vault ran is missing")
 	}
 	return nil
 }

@@ -10,3 +10,4 @@
 - [ ] 1.6 Other languages
 - [x] 1.7 What linked wallets have borrowed, on both pages (30 Dec 2026)
 - [x] 1.8 The part of a total the vault's operator can set, and when they last did, on each vault's page (30 Dec 2026)
+- [x] 1.9 Saying when a vault's code changed, and telling the maintainer (30 Dec 2026)

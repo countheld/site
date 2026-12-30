@@ -10,6 +10,7 @@
 {{range .Vaults}}<li><a href="vault/{{.Vault.ID}}/">
 <h2>{{.Vault.Name}}</h2><p class="by">{{.Vault.Manager}}</p>
 {{with .Report}}<p class="claim">Says it has <b>{{.Claimed.Brief}} {{.Asset.Symbol}}</b></p>
+{{if .CodeChanged}}<p class="seen-line">The vault's code has changed, so this check may be out of date</p>{{end}}
 {{if not .Claimed.Zero}}<div class="tape" aria-hidden="true"><i class="seen" style="width:{{.Seen}}%"></i></div>
 <p class="seen-line"><b>{{.Bound}}{{percent .}}</b> can be seen{{if .Loans}}. The money is lent out{{end}}{{if .AlsoSeen}}. Other tokens were seen too, with no price{{end}}{{if .AlsoOwed}}. The linked wallets have borrowed other tokens{{end}}</p>{{end}}
 {{else}}<p class="claim">Could not be read this time</p>{{end}}

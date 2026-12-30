@@ -40,6 +40,8 @@ Then open `public/index.html`.
 - Money a linked wallet has borrowed is taken off. Other tokens it has borrowed are listed, with no price.
 - A vault that says it holds nothing gets no percentage.
 - A vault that could not be read says so. It never shows a zero instead.
+- A vault that no longer runs the code we wrote about says so on both pages.
+- When either of those happens, the daily run is marked failed after publishing, so someone looks.
 - 99.99% is written as 99.9%, never as 100%.
 - If no vault could be read, the old page stays up with its old date.
 - Each vault's page lists the last 30 days it was read. A day when it could not be read is left out, not filled in.

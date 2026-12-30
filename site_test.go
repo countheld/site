@@ -49,7 +49,7 @@ func TestAmounts(t *testing.T) {
 
 // file is a checker's file with one vault in it.
 func file(claimed, contract, wallets, others, notShown string) string {
-	return `[{"id":"a","report":{"ledger":5,"time":"2026-12-26T14:00:00Z","asset":{"symbol":"USDC"},"claimed":"` + claimed +
+	return `[{"id":"a","report":{"ledger":5,"code":"c0de","time":"2026-12-26T14:00:00Z","asset":{"symbol":"USDC"},"claimed":"` + claimed +
 		`","in_contract":"` + contract + `","in_wallets":"` + wallets + `","in_others":"` + others + `","borrowed":"0","not_shown":"` + notShown +
 		`","wallets":[],"places":[],"also_seen":[],"also_owed":[]}}]`
 }
@@ -280,6 +280,26 @@ func TestPagesAtTheEnds(t *testing.T) {
 		if name == "holds nothing" && !strings.Contains(vault, "says it holds nothing") {
 			t.Errorf("the vault's page does not say it holds nothing")
 		}
+	}
+}
+
+func TestPagesSayWhenTheCodeChanged(t *testing.T) {
+	for _, changed := range []bool{false, true} {
+		report := one(t, file("100", "50", "0", "0", "50"))
+		report.CodeChanged = changed
+		page := vaultPage{Vault: registry.Vault{ID: "a", Name: "A", Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: report}
+		dir := t.TempDir()
+		if err := build(dir, []vaultPage{page}, nil); err != nil {
+			t.Fatal(err)
+		}
+		for _, name := range []string{"index.html", "vault/a/index.html"} {
+			if got := contents(t, dir, name); strings.Contains(got, "code has changed") != changed {
+				t.Errorf("%s: changed %v, and the page says otherwise", name, changed)
+			}
+		}
+	}
+	if _, err := readResults(strings.NewReader(strings.Replace(file("1", "1", "0", "0", "0"), `"code":"c0de",`, "", 1))); err == nil {
+		t.Error("a report with no code was taken")
 	}
 }
 

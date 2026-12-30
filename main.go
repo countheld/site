@@ -16,8 +16,13 @@ func main() {
 	data := flag.String("data", "latest.json", "file made by the checker with -json")
 	previous := flag.String("history", "", "history.json as published last time, if there is one")
 	out := flag.String("out", "public", "folder to write the site to")
+	check := flag.Bool("check", false, "write no site; fail if a vault needs someone to look at it")
 	flag.Parse()
-	if err := run(*data, *previous, *out); err != nil {
+	job := func() error { return run(*data, *previous, *out) }
+	if *check {
+		job = func() error { return needsLooking(*data) }
+	}
+	if err := job(); err != nil {
 		fmt.Fprintln(os.Stderr, "site:", err)
 		os.Exit(1)
 	}

@@ -8,7 +8,8 @@
 </section>
 {{with $page.Report}}{{$asset := .Asset.Symbol}}
 <section class="count">
-{{if .Claimed.Zero}}<p class="big">The vault says it holds nothing.</p>
+{{if .CodeChanged}}<p><b>This vault's code has changed since we wrote about it.</b> This check may now miss something, and what is said below about where the total comes from may no longer be true.</p>
+{{end}}{{if .Claimed.Zero}}<p class="big">The vault says it holds nothing.</p>
 {{else}}<p class="big"><b>{{.Bound}}{{percent .}}</b> of the money can be seen</p>
 <div class="tape tall" aria-hidden="true">{{range $page.Tape}}<i class="{{.Class}}" style="width:{{.Width}}%"></i>{{end}}</div>{{end}}
 <table>
