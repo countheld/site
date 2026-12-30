@@ -19,7 +19,7 @@
 {{if not .NotShown.Zero}}<p class="note">"Not shown" does not mean the money is gone. It means this check cannot see where it is.</p>{{end}}
 </section>
 {{if .AlsoSeen}}<section><h2>Other tokens in the same wallets</h2>
-<p>These may be part of the money too. We do not guess what they are worth, so they are not counted above.</p>
+<p>These are in the wallets, or put into Blend pools by them, and may be part of the money too. We do not guess what they are worth, so they are not counted above.</p>
 <table>{{range .AlsoSeen}}<tr><th scope="row">{{.Token.Symbol}}</th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}
 {{if .AlsoOwed}}<section><h2>Other tokens those wallets have borrowed</h2>
 <p>This is owed back to Blend lending pools. We do not guess what it is worth, so it is not taken off above.</p>
