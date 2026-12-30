@@ -8,3 +8,4 @@
 - [ ] 1.4 Online, and read again once a day
 - [ ] 1.5 How each vault's numbers changed over time
 - [ ] 1.6 Other languages
+- [x] 1.7 What linked wallets have borrowed, on both pages (30 Dec 2026)

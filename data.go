@@ -84,6 +84,7 @@ type Report struct {
 	InContract Amount    `json:"in_contract"`
 	InWallets  Amount    `json:"in_wallets"`
 	InOthers   Amount    `json:"in_others"`
+	Borrowed   Amount    `json:"borrowed"`
 	NotShown   Amount    `json:"not_shown"`
 	Wallets    []string  `json:"wallets"`
 	Places     []struct {
@@ -94,6 +95,10 @@ type Report struct {
 		Token  Token  `json:"token"`
 		Amount Amount `json:"amount"`
 	} `json:"also_seen"`
+	AlsoOwed []struct {
+		Token  Token  `json:"token"`
+		Amount Amount `json:"amount"`
+	} `json:"also_owed"`
 	Loans *struct {
 		Owing       int    `json:"pools_owing"`
 		Owed        Amount `json:"owed"`
@@ -101,6 +106,19 @@ type Report struct {
 		PastEndOwed Amount `json:"past_end_owed"`
 		Repaid      Amount `json:"repaid"`
 	} `json:"loans"`
+}
+
+// Bound says which way the tokens with no price would move the share that is seen: tokens seen in the wallets would
+// raise it, and tokens they borrowed would lower it. With both, or neither, it says nothing.
+func (r Report) Bound() string {
+	seen, owed := len(r.AlsoSeen) > 0, len(r.AlsoOwed) > 0
+	switch {
+	case seen && !owed:
+		return "At least "
+	case owed && !seen:
+		return "At most "
+	}
+	return ""
 }
 
 // part is how much of the claim an amount is, from 0 to 100. It is cut to one decimal, so only all of it is 100.
@@ -156,13 +174,17 @@ func readResults(r io.Reader) (map[string]Result, error) {
 // complete makes sure no amount was left out, because a missing amount must not look like zero.
 func (r Report) complete() error {
 	amounts := map[string]Amount{
-		"claimed": r.Claimed, "in_contract": r.InContract, "in_wallets": r.InWallets, "in_others": r.InOthers, "not_shown": r.NotShown,
+		"claimed": r.Claimed, "in_contract": r.InContract, "in_wallets": r.InWallets, "in_others": r.InOthers, "borrowed": r.Borrowed,
+		"not_shown": r.NotShown,
 	}
 	for _, place := range r.Places {
 		amounts["place "+place.Contract] = place.Amount
 	}
 	for _, token := range r.AlsoSeen {
 		amounts["token "+token.Token.Symbol] = token.Amount
+	}
+	for _, token := range r.AlsoOwed {
+		amounts["borrowed token "+token.Token.Symbol] = token.Amount
 	}
 	if l := r.Loans; l != nil {
 		amounts["owed"], amounts["past_end_owed"], amounts["repaid"] = l.Owed, l.PastEndOwed, l.Repaid

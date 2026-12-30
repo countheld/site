@@ -50,8 +50,8 @@ func TestAmounts(t *testing.T) {
 // file is a checker's file with one vault in it.
 func file(claimed, contract, wallets, others, notShown string) string {
 	return `[{"id":"a","report":{"ledger":5,"time":"2026-12-26T14:00:00Z","asset":{"symbol":"USDC"},"claimed":"` + claimed +
-		`","in_contract":"` + contract + `","in_wallets":"` + wallets + `","in_others":"` + others + `","not_shown":"` + notShown +
-		`","wallets":[],"places":[],"also_seen":[]}}]`
+		`","in_contract":"` + contract + `","in_wallets":"` + wallets + `","in_others":"` + others + `","borrowed":"0","not_shown":"` + notShown +
+		`","wallets":[],"places":[],"also_seen":[],"also_owed":[]}}]`
 }
 
 func one(t *testing.T, raw string) *Report {
@@ -110,6 +110,8 @@ func TestBadFilesAreRefused(t *testing.T) {
 		"no report, no error":    `[{"id":"a"}]`,
 		"report and error":       strings.Replace(good, `{"id":"a",`, `{"id":"a","error":"x",`, 1),
 		"missing amount":         strings.Replace(good, `"not_shown":"50",`, "", 1),
+		"no word on borrowing":   strings.Replace(good, `"borrowed":"0",`, "", 1),
+		"borrowed, no amount":    strings.Replace(good, `"also_owed":[]`, `"also_owed":[{"token":{"symbol":"X"}}]`, 1),
 		"below zero":             strings.Replace(good, `"not_shown":"50"`, `"not_shown":"-50"`, 1),
 		"missing time":           strings.Replace(good, `"time":"2026-12-26T14:00:00Z",`, "", 1),
 		"missing ledger":         strings.Replace(good, `"ledger":5,`, "", 1),
@@ -178,6 +180,37 @@ func TestPages(t *testing.T) {
 	}
 	contents(t, dir, "style.css")
 	contents(t, dir, "icon.svg")
+}
+
+func TestPagesShowWhatWasBorrowed(t *testing.T) {
+	owed := `"also_owed":[{"token":{"symbol":"XYZ"},"amount":"9"}]`
+	seen := `"also_seen":[{"token":{"symbol":"ABC"},"amount":"5"}]`
+	plain := file("100", "50", "0", "0", "70")
+	for name, tt := range map[string]struct {
+		raw            string
+		index, onVault []string
+	}{
+		"the vault's own asset": {strings.Replace(plain, `"borrowed":"0"`, `"borrowed":"20"`, 1),
+			[]string{"<b>30%</b>"}, []string{"Borrowed by those wallets, taken off</th><td>20.00", "Not shown</th><td>70.00"}},
+		"another token": {strings.Replace(plain, `"also_owed":[]`, owed, 1),
+			[]string{"At most 30%", "have borrowed other tokens"}, []string{"Not shown, at least", "XYZ", "9.00"}},
+		"borrowed and seen": {strings.Replace(strings.Replace(plain, `"also_owed":[]`, owed, 1), `"also_seen":[]`, seen, 1),
+			[]string{"<b>30%</b>"}, []string{"Not shown</th>", "XYZ", "ABC"}},
+	} {
+		dir := t.TempDir()
+		page := vaultPage{Vault: registry.Vault{ID: "a", Name: "A", Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: one(t, tt.raw)}
+		if err := build(dir, []vaultPage{page}); err != nil {
+			t.Fatal(err)
+		}
+		for path, wants := range map[string][]string{"index.html": tt.index, "vault/a/index.html": tt.onVault} {
+			got := contents(t, dir, path)
+			for _, want := range wants {
+				if !strings.Contains(got, want) {
+					t.Errorf("%s: %s does not have %q", name, path, want)
+				}
+			}
+		}
+	}
 }
 
 // TestLinksInsideTheSite follows every link that stays on the site.

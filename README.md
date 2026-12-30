@@ -35,6 +35,7 @@ Then open `public/index.html`.
 
 - Vaults are in order of name, and every vault gets the same layout. There are no scores and no warning colours.
 - "Not shown" is explained wherever it appears: it does not mean the money is gone.
+- Money a linked wallet has borrowed is taken off. Other tokens it has borrowed are listed, with no price.
 - A vault that could not be read says so. It never shows a zero instead.
 - 99.99% is written as 99.9%, never as 100%.
 - If no vault could be read, the old page stays up with its old date.
