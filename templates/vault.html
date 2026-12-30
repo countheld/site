@@ -8,8 +8,9 @@
 </section>
 {{with $page.Report}}{{$asset := .Asset.Symbol}}
 <section class="count">
-<p class="big"><b>{{.Bound}}{{percent .}}</b> of the money can be seen</p>
-<div class="tape tall" aria-hidden="true">{{range $page.Tape}}<i class="{{.Class}}" style="width:{{.Width}}%"></i>{{end}}</div>
+{{if .Claimed.Zero}}<p class="big">The vault says it holds nothing.</p>
+{{else}}<p class="big"><b>{{.Bound}}{{percent .}}</b> of the money can be seen</p>
+<div class="tape tall" aria-hidden="true">{{range $page.Tape}}<i class="{{.Class}}" style="width:{{.Width}}%"></i>{{end}}</div>{{end}}
 <table>
 <tr class="total"><th scope="row">The vault says it has</th><td>{{.Claimed.Full}} {{$asset}}</td></tr>
 {{range $page.Tape}}<tr><th scope="row"><span class="swatch {{.Class}}"></span>{{.Name}}</th><td>{{.Amount.Full}}</td></tr>

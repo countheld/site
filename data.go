@@ -149,11 +149,11 @@ type Report struct {
 }
 
 // Bound says which way the tokens with no price would move the share that is seen: tokens seen in the wallets would
-// raise it, and tokens they borrowed would lower it. With both, or neither, it says nothing.
+// raise it, and tokens they borrowed would lower it. With both, or neither, it says nothing. Nothing is above all.
 func (r Report) Bound() string {
 	seen, owed := len(r.AlsoSeen) > 0, len(r.AlsoOwed) > 0
 	switch {
-	case seen && !owed:
+	case seen && !owed && r.Seen() < 100:
 		return "At least "
 	case owed && !seen:
 		return "At most "

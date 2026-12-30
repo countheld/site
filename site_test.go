@@ -252,6 +252,37 @@ func TestPagesShowWhatTheOperatorCanSet(t *testing.T) {
 	}
 }
 
+func TestPagesAtTheEnds(t *testing.T) {
+	seen := `"also_seen":[{"token":{"symbol":"ABC"},"amount":"5"}]`
+	for name, tt := range map[string]struct {
+		raw       string
+		want, not []string
+	}{
+		"holds nothing": {file("0", "0", "0", "0", "0"), []string{"Says it has <b>0 USDC"}, []string{"can be seen</p>", "can be seen</b>", "0%</b>"}},
+		"all is seen":   {strings.Replace(file("100", "100", "0", "0", "0"), `"also_seen":[]`, seen, 1), []string{"<b>100%</b>"}, []string{"At least"}},
+	} {
+		dir := t.TempDir()
+		page := vaultPage{Vault: registry.Vault{ID: "a", Name: "A", Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: one(t, tt.raw)}
+		if err := build(dir, []vaultPage{page}); err != nil {
+			t.Fatal(err)
+		}
+		index, vault := contents(t, dir, "index.html"), contents(t, dir, "vault/a/index.html")
+		for _, want := range tt.want {
+			if !strings.Contains(index, want) {
+				t.Errorf("%s: the list does not have %q", name, want)
+			}
+		}
+		for _, not := range tt.not {
+			if strings.Contains(index, not) || strings.Contains(vault, not) {
+				t.Errorf("%s: the pages have %q", name, not)
+			}
+		}
+		if name == "holds nothing" && !strings.Contains(vault, "says it holds nothing") {
+			t.Errorf("the vault's page does not say it holds nothing")
+		}
+	}
+}
+
 // TestLinksInsideTheSite follows every link that stays on the site.
 func TestLinksInsideTheSite(t *testing.T) {
 	dir := t.TempDir()

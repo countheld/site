@@ -37,6 +37,7 @@ Then open `public/index.html`.
 - "Not shown" is explained wherever it appears: it does not mean the money is gone.
 - Where the vault's operator can set part of the total, its page says how much, and when they last did.
 - Money a linked wallet has borrowed is taken off. Other tokens it has borrowed are listed, with no price.
+- A vault that says it holds nothing gets no percentage.
 - A vault that could not be read says so. It never shows a zero instead.
 - 99.99% is written as 99.9%, never as 100%.
 - If no vault could be read, the old page stays up with its old date.
