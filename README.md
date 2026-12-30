@@ -32,6 +32,12 @@ go run .                              # writes the site to public/
 
 Then open `public/index.html`.
 
+## The daily run
+
+The page is read again every day at 05:17 UTC, and each page shows when. GitHub switches a daily run off after 60 days
+with no activity in the repository, and tells the maintainer by email. Until it is switched on again on the Actions tab,
+the page keeps its old date.
+
 ## How the page stays fair
 
 - Vaults are in order of name, and every vault gets the same layout. There are no scores and no warning colours.

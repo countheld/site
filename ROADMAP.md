@@ -13,3 +13,4 @@
 - [x] 1.9 Saying when a vault's code changed, and telling the maintainer (30 Dec 2026)
 - [x] 1.10 Which token each vault is counted in, on its page (30 Dec 2026)
 - [x] 1.11 Instructions that also work in Windows PowerShell (30 Dec 2026)
+- [x] 1.12 Saying when the daily run happens and what can stop it (30 Dec 2026)
