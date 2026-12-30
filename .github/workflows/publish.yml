@@ -39,17 +39,12 @@ jobs:
         id: pages
       - name: Fetch the days already published
         # There is no database. The history is the file published last time. If it cannot be fetched, the run stops
-        # and the page stays as it was, so no day is lost.
+        # and the page stays as it was, so no day is lost. A copy of the site published somewhere new has no file yet:
+        # take "-history previous.json" out for its first run.
         env:
           URL: ${{ steps.pages.outputs.base_url }}/history.json
-        run: |
-          code=$(curl -sS --retry 3 -o previous.json -w '%{http_code}' "$URL?run=$GITHUB_RUN_ID")
-          case "$code" in
-            200) echo "HISTORY=previous.json" >> "$GITHUB_ENV" ;;
-            404) echo "::warning::No history is published yet, so it starts today" ;;
-            *) echo "::error::Could not fetch the history ($code)"; exit 1 ;;
-          esac
-      - run: go run . -history "$HISTORY"
+        run: curl -fsS --retry 3 -o previous.json "$URL?run=$GITHUB_RUN_ID"
+      - run: go run . -history previous.json
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: public
