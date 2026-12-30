@@ -6,7 +6,7 @@ require github.com/countheld/registry v0.0.0-20261230142229-53f294058c1c
 
 require (
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
-	github.com/countheld/checker v0.0.0-20261230180018-8144702ad842 // indirect
+	github.com/countheld/checker v0.0.0-20261230182504-7e63576cbe71 // indirect
 	github.com/creachadair/jrpc2 v1.2.0 // indirect
 	github.com/creachadair/mds v0.13.4 // indirect
 	github.com/klauspost/compress v1.20.5 // indirect
