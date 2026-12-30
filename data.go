@@ -76,9 +76,24 @@ func group(digits string) string {
 	return digits
 }
 
-// Token is a token's name.
+// Token is a token, as the checker found it.
 type Token struct {
-	Symbol string `json:"symbol"`
+	Symbol   string `json:"symbol"` // any token can give itself any symbol
+	Contract string `json:"contract"`
+	// StellarAsset is "code:issuer" for a Stellar asset, "native" for Stellar's own coin, and empty for a token that
+	// runs code of its own.
+	StellarAsset string `json:"stellar_asset"`
+}
+
+// Is says which token this is, so that two tokens with one symbol cannot be taken for each other.
+func (t Token) Is() string {
+	if t.StellarAsset == "native" {
+		return "Stellar's own coin"
+	}
+	if _, issuer, ok := strings.Cut(t.StellarAsset, ":"); ok && len(issuer) > 12 {
+		return "issued on Stellar by " + issuer[:6] + "..." + issuer[len(issuer)-6:]
+	}
+	return "a token with its own code"
 }
 
 // ByHand is the part of the claim that the vault's operator can set.
@@ -253,6 +268,9 @@ func (r Report) complete() error {
 	}
 	if r.Ledger == 0 || r.Time.IsZero() {
 		return errors.New("the ledger or the time is missing")
+	}
+	if r.Asset.Contract == "" { // with only a symbol, a look-alike token could not be told from the real one
+		return errors.New("which token it is is missing")
 	}
 	if r.Code == "" { // with no code given, "not changed" would mean nothing
 		return errors.New("the code the vault ran is missing")

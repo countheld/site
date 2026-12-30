@@ -1,6 +1,7 @@
 package main
 
 import (
+	"html/template"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -49,7 +50,7 @@ func TestAmounts(t *testing.T) {
 
 // file is a checker's file with one vault in it.
 func file(claimed, contract, wallets, others, notShown string) string {
-	return `[{"id":"a","report":{"ledger":5,"code":"c0de","time":"2026-12-26T14:00:00Z","asset":{"symbol":"USDC"},"claimed":"` + claimed +
+	return `[{"id":"a","report":{"ledger":5,"code":"c0de","time":"2026-12-26T14:00:00Z","asset":{"symbol":"USDC","contract":"CCONTRACTOFTHETOKEN","stellar_asset":"USDC:GISSUEROFTHETOKEN"},"claimed":"` + claimed +
 		`","in_contract":"` + contract + `","in_wallets":"` + wallets + `","in_others":"` + others + `","borrowed":"0","not_shown":"` + notShown +
 		`","wallets":[],"places":[],"also_seen":[],"also_owed":[]}}]`
 }
@@ -115,6 +116,7 @@ func TestBadFilesAreRefused(t *testing.T) {
 		"below zero":             strings.Replace(good, `"not_shown":"50"`, `"not_shown":"-50"`, 1),
 		"missing time":           strings.Replace(good, `"time":"2026-12-26T14:00:00Z",`, "", 1),
 		"missing ledger":         strings.Replace(good, `"ledger":5,`, "", 1),
+		"only a token's symbol":  strings.Replace(good, `"contract":"CCONTRACTOFTHETOKEN",`, "", 1),
 		"other token, no amount": strings.Replace(good, `"also_seen":[]`, `"also_seen":[{"token":{"symbol":"X"}}]`, 1),
 		"loans, no amount":       strings.Replace(good, `"also_seen":[]`, `"also_seen":[],"loans":{"pools_owing":1}`, 1),
 		"operator's, no amount":  withByHand(good, `{}`),
@@ -168,7 +170,7 @@ func TestPages(t *testing.T) {
 	for page, wants := range map[string][]string{
 		"index.html": {"Vault A", "37 million USDC", "At least 8.1%", "lent out", "Vault B", "Could not be read this time", "26 December 2026, 14:00 UTC"},
 		"vault/a/index.html": {"At least 8.1%", "34,000,000.00", "Not shown, at most", "&lt;b&gt;ABC", "by 3 pools", "in 2 pools",
-			"It adds things up.", "https://example.com/proof", "public/account/GDJ7WZ", "public/contract/CCL3WI", "does not mean the money is gone"},
+			"It adds things up.", "https://example.com/proof", "public/account/GDJ7WZ", "issued on Stellar by GISSUE...ETOKEN", "public/contract/CCONTRACTOFTHETOKEN", "public/contract/CCL3WI", "does not mean the money is gone"},
 		"vault/b/index.html": {"could not be read this time", "says nothing about the vault"},
 	} {
 		got := contents(t, dir, page)
@@ -248,6 +250,18 @@ func TestPagesShowWhatTheOperatorCanSet(t *testing.T) {
 		}
 		if !strings.Contains(got, tt.want) {
 			t.Errorf("%s: the page does not have %q", name, tt.want)
+		}
+	}
+}
+
+func TestWhichTokenItIs(t *testing.T) {
+	for want, asset := range map[string]string{
+		"Stellar&#39;s own coin":               "native",
+		"issued on Stellar by GISSUE...ETOKEN": "USDC:GISSUEROFTHETOKEN",
+		"a token with its own code":            "",
+	} {
+		if got := template.HTMLEscapeString(Token{StellarAsset: asset}.Is()); got != want {
+			t.Errorf("%q: got %q, want %q", asset, got, want)
 		}
 	}
 }

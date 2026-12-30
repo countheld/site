@@ -48,6 +48,7 @@
 </section>
 <section><h2>Look for yourself</h2>
 <ul class="links"><li>Vault <a href="{{explorer $v.Contract}}">{{short $v.Contract}}</a></li>
+{{with $page.Report}}<li>Counted in {{.Asset.Symbol}}, {{.Asset.Is}} <a href="{{explorer .Asset.Contract}}">{{short .Asset.Contract}}</a></li>{{end}}
 {{with $page.Report}}{{range .Wallets}}<li>Linked wallet <a href="{{explorer .}}">{{short .}}</a></li>{{end}}
 {{range .Places}}<li>Contract that holds money for it <a href="{{explorer .Contract}}">{{short .Contract}}</a></li>{{end}}
 <li>Read at ledger {{.Ledger}}, {{date .Time}}</li>{{end}}</ul>
