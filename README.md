@@ -7,7 +7,7 @@
 ![Status](https://img.shields.io/badge/status-early%2C%20not%20audited-orange)
 [![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
-**Built for Stellar.** **[See the live page](https://countheld.github.io/site/)** · **Documentation:** [See it on your computer](#see-it-on-your-computer) · [How the page stays fair](#how-the-page-stays-fair) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
+**Built for Stellar.** **[See the live page](https://countheld.github.io/site/)** · **Documentation:** [See it on your computer](#see-it-on-your-computer) · [How the page stays fair](#how-the-page-stays-fair) · [Limits](#what-the-page-cannot-tell-you) · [How it works](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 The web page that shows what each Stellar vault says it has, and how much of that anyone can see.
 
@@ -53,6 +53,16 @@ the page keeps its old date.
 - Each vault's page lists the last 30 days it was read. A day when it could not be read is left out, not filled in.
   History starts on 30 December 2026: a day is not worked out after the fact.
 - The pages have no scripts and load nothing from other sites, so nobody is tracked.
+
+## What the page cannot tell you
+
+- **What is true now.** Vaults are read once a day, and numbers can change a minute later. Each vault's page shows when.
+- **Anything the checker cannot see.** Its [limits](https://github.com/countheld/checker#what-it-cannot-see) are this
+  page's limits.
+- **Whether a vault is safe.** It shows where money can be seen, not what may happen to it.
+- **What happened before 30 December 2026**, or on a day when a vault could not be read.
+
+The only copy of the past days is the `history.json` that is published with the pages. Keep your own if you rely on it.
 
 ## Licence
 
