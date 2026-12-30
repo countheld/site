@@ -75,6 +75,45 @@ type Token struct {
 	Symbol string `json:"symbol"`
 }
 
+// ByHand is the part of the claim that the vault's operator can set.
+type ByHand struct {
+	Amount      Amount     `json:"amount"`
+	LastSet     *Setting   `json:"last_set"`
+	NotSetSince *time.Time `json:"not_set_since"`
+}
+
+// Setting is a time the operator set that number.
+type Setting struct {
+	At     time.Time `json:"at"`
+	Change Amount    `json:"change"` // how far it moved, below zero when it went down
+}
+
+// Moved says which way the setting moved the number, and how far.
+func (s Setting) Moved() string {
+	size := Amount{new(big.Rat).Abs(s.Change.value)}.Full()
+	switch s.Change.value.Sign() {
+	case 1:
+		return "up by " + size
+	case -1:
+		return "down by " + size
+	}
+	return "to the same number"
+}
+
+// check makes sure nothing was left out, and that the file does not give two different dates.
+func (h ByHand) check() error {
+	if h.LastSet != nil && h.NotSetSince != nil {
+		return errors.New("the operator's number has two dates")
+	}
+	if h.NotSetSince != nil && h.NotSetSince.IsZero() {
+		return errors.New("the date the operator's number was not set since is missing")
+	}
+	if h.LastSet != nil && (h.LastSet.At.IsZero() || h.LastSet.Change.value == nil) {
+		return errors.New("the operator's last setting is not all there")
+	}
+	return nil
+}
+
 // Report is what the checker found out about one vault.
 type Report struct {
 	Ledger     uint32    `json:"ledger"`
@@ -106,6 +145,7 @@ type Report struct {
 		PastEndOwed Amount `json:"past_end_owed"`
 		Repaid      Amount `json:"repaid"`
 	} `json:"loans"`
+	ByHand *ByHand `json:"by_hand"`
 }
 
 // Bound says which way the tokens with no price would move the share that is seen: tokens seen in the wallets would
@@ -188,6 +228,12 @@ func (r Report) complete() error {
 	}
 	if l := r.Loans; l != nil {
 		amounts["owed"], amounts["past_end_owed"], amounts["repaid"] = l.Owed, l.PastEndOwed, l.Repaid
+	}
+	if h := r.ByHand; h != nil {
+		amounts["the operator's number"] = h.Amount
+		if err := h.check(); err != nil {
+			return err
+		}
 	}
 	for name, amount := range amounts {
 		if amount.value == nil {

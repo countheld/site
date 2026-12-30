@@ -34,7 +34,8 @@
 {{else}}<section class="count"><p class="big">This vault could not be read this time.</p><p>That says nothing about the vault. The check runs again tomorrow.</p></section>{{end}}
 <section><h2>Where the total comes from</h2>
 <p>{{$v.Total}}</p>
-<ul class="links">{{range $v.Evidence}}<li><a href="{{.Link}}">{{.Shows}}</a></li>{{end}}</ul>
+{{with $page.Report}}{{$symbol := .Asset.Symbol}}{{with .ByHand}}<p>The part of this total that the vault's operator can set is <b>{{.Amount.Full}} {{$symbol}}</b>. {{with .LastSet}}The operator last set it on {{day .At}}, {{.Moved}}.{{else}}{{with .NotSetSince}}The operator has not set it since {{day .}}.{{else}}We cannot say when it was last set, because the vault runs code we have not read.{{end}}{{end}} Money that the contract itself moves can change it too.</p>
+{{end}}{{end}}<ul class="links">{{range $v.Evidence}}<li><a href="{{.Link}}">{{.Shows}}</a></li>{{end}}</ul>
 </section>
 <section><h2>Look for yourself</h2>
 <ul class="links"><li>Vault <a href="{{explorer $v.Contract}}">{{short $v.Contract}}</a></li>

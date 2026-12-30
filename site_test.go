@@ -117,6 +117,12 @@ func TestBadFilesAreRefused(t *testing.T) {
 		"missing ledger":         strings.Replace(good, `"ledger":5,`, "", 1),
 		"other token, no amount": strings.Replace(good, `"also_seen":[]`, `"also_seen":[{"token":{"symbol":"X"}}]`, 1),
 		"loans, no amount":       strings.Replace(good, `"also_seen":[]`, `"also_seen":[],"loans":{"pools_owing":1}`, 1),
+		"operator's, no amount":  withByHand(good, `{}`),
+		"operator's, below zero": withByHand(good, `{"amount":"-1"}`),
+		"setting, no change":     withByHand(good, `{"amount":"1","last_set":{"at":"2026-12-28T16:33:28Z"}}`),
+		"setting, no date":       withByHand(good, `{"amount":"1","last_set":{"change":"1"}}`),
+		"two dates":              withByHand(good, `{"amount":"1","last_set":{"at":"2026-12-28T16:33:28Z","change":"1"},"not_set_since":"2026-12-22T00:00:00Z"}`),
+		"an empty date":          withByHand(good, `{"amount":"1","not_set_since":"0001-01-01T00:00:00Z"}`),
 	} {
 		if _, err := readResults(strings.NewReader(raw)); err == nil {
 			t.Errorf("%s: accepted", name)
@@ -209,6 +215,39 @@ func TestPagesShowWhatWasBorrowed(t *testing.T) {
 					t.Errorf("%s: %s does not have %q", name, path, want)
 				}
 			}
+		}
+	}
+}
+
+func withByHand(raw, byHand string) string {
+	return strings.Replace(raw, `"also_owed":[]`, `"also_owed":[],"by_hand":`+byHand, 1)
+}
+
+func TestPagesShowWhatTheOperatorCanSet(t *testing.T) {
+	good := file("100", "50", "0", "0", "50")
+	set := func(change string) string {
+		return `{"amount":"40","last_set":{"at":"2026-12-28T16:33:28Z","change":"` + change + `"}}`
+	}
+	const sentence = "the vault's operator can set is <b>40.00 USDC</b>. "
+	for name, tt := range map[string]struct{ byHand, want string }{
+		"raised":  {set("2.5"), sentence + "The operator last set it on 28 December 2026, up by 2.50."},
+		"lowered": {set("-2.5"), sentence + "The operator last set it on 28 December 2026, down by 2.50."},
+		"kept":    {set("0"), sentence + "The operator last set it on 28 December 2026, to the same number."},
+		"not set": {`{"amount":"40","not_set_since":"2026-12-22T12:13:28Z"}`, sentence + "The operator has not set it since 22 December 2026."},
+		"unknown": {`{"amount":"40"}`, sentence + "We cannot say when it was last set"},
+		"no one":  {"null", ""},
+	} {
+		dir := t.TempDir()
+		page := vaultPage{Vault: registry.Vault{ID: "a", Name: "A", Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: one(t, withByHand(good, tt.byHand))}
+		if err := build(dir, []vaultPage{page}); err != nil {
+			t.Fatal(err)
+		}
+		got := contents(t, dir, "vault/a/index.html")
+		if tt.want == "" && strings.Contains(got, "operator can set") {
+			t.Errorf("%s: the page speaks of an operator's number", name)
+		}
+		if !strings.Contains(got, tt.want) {
+			t.Errorf("%s: the page does not have %q", name, tt.want)
 		}
 	}
 }
