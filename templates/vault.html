@@ -8,6 +8,7 @@
 </section>
 {{with $page.Report}}{{$asset := .Asset.Symbol}}
 <section class="count">
+{{if .Archived}}<p><b>The network has archived this vault's contract:</b> the rent for storing it ran out, and nothing has used it since. It has to be restored, which anyone can pay for, before it is used again. This does not mean money is lost.</p>{{end}}
 {{if .CodeChanged}}<p><b>This vault's code has changed since we wrote about it.</b> This check may now miss something, and what is said below about where the total comes from may no longer be true.</p>
 {{end}}{{if .Claimed.Zero}}<p class="big">The vault says it holds nothing.</p>
 {{else}}<p class="big"><b>{{.Bound}}{{percent .}}</b> of the money can be seen</p>

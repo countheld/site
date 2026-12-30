@@ -15,3 +15,4 @@
 - [x] 1.11 Instructions that also work in Windows PowerShell (30 Dec 2026)
 - [x] 1.12 Saying when the daily run happens and what can stop it (30 Dec 2026)
 - [x] 1.13 Saying when a token in a wallet is shares of another vault on the list (30 Dec 2026)
+- [x] 1.14 Saying when the network has archived a vault's contract (30 Dec 2026)

@@ -141,6 +141,7 @@ type Report struct {
 	Time        time.Time `json:"time"`
 	Code        string    `json:"code"`
 	CodeChanged bool      `json:"code_changed"` // the vault no longer runs the code its registry entry was written against
+	Archived    bool      `json:"archived"`     // its storage rent ran out and the network put its contract away
 	Asset       Token     `json:"asset"`
 	Claimed     Amount    `json:"claimed"`
 	InContract  Amount    `json:"in_contract"`

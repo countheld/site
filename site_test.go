@@ -417,3 +417,19 @@ func TestSharesOfAListedVaultAreNamed(t *testing.T) {
 		t.Error("a token that is no vault was called one")
 	}
 }
+
+func TestPagesSayWhenTheContractIsArchived(t *testing.T) {
+	for _, archived := range []bool{false, true} {
+		report := one(t, file("100", "100", "0", "0", "0"))
+		report.Archived = archived
+		dir := t.TempDir()
+		if err := build(dir, []vaultPage{{Vault: registry.Vault{ID: "a", Name: "Vault A", Contract: "CVAULT"}, Report: report}}, nil); err != nil {
+			t.Fatal(err)
+		}
+		for _, name := range []string{"index.html", "vault/a/index.html"} {
+			if got := contents(t, dir, name); strings.Contains(got, "archived") != archived {
+				t.Errorf("%s with archived %v says otherwise", name, archived)
+			}
+		}
+	}
+}
