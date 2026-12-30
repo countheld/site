@@ -1,4 +1,13 @@
-# Countheld site
+# Countheld site: Stellar vault totals anyone can check
+
+[![Built for Stellar](https://img.shields.io/badge/built%20for-Stellar-000000?logo=stellar&logoColor=white)](https://stellar.org)
+[![Soroban](https://img.shields.io/badge/reads-Soroban%20vaults-7B61FF)](https://developers.stellar.org/docs/build/smart-contracts/overview)
+[![CI](https://github.com/countheld/site/actions/workflows/ci.yml/badge.svg)](https://github.com/countheld/site/actions/workflows/ci.yml)
+![Network](https://img.shields.io/badge/network-Stellar%20mainnet%2C%20read%20only-blue)
+![Status](https://img.shields.io/badge/status-early%2C%20not%20audited-orange)
+[![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
+
+**Built for Stellar.** **Documentation:** [See it on your computer](#see-it-on-your-computer) · [How the page stays fair](#how-the-page-stays-fair) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 The web page that shows what each Stellar vault says it has, and how much of that anyone can see.
 
