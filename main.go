@@ -3,6 +3,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -13,15 +14,16 @@ import (
 
 func main() {
 	data := flag.String("data", "latest.json", "file made by the checker with -json")
+	previous := flag.String("history", "", "history.json as published last time, if there is one")
 	out := flag.String("out", "public", "folder to write the site to")
 	flag.Parse()
-	if err := run(*data, *out); err != nil {
+	if err := run(*data, *previous, *out); err != nil {
 		fmt.Fprintln(os.Stderr, "site:", err)
 		os.Exit(1)
 	}
 }
 
-func run(data, out string) error {
+func run(data, previous, out string) error {
 	raw, err := os.ReadFile(data)
 	if err != nil {
 		return err
@@ -38,7 +40,19 @@ func run(data, out string) error {
 	if err != nil {
 		return err
 	}
-	if err := build(out, pages); err != nil {
+	history, err := readHistory(previous)
+	if err != nil {
+		return err
+	}
+	history.add(pages)
+	if err := build(out, pages, history); err != nil {
+		return err
+	}
+	days, err := json.Marshal(history)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(out, "history.json"), days, 0o644); err != nil {
 		return err
 	}
 	// The same numbers for other programs, exactly as the checker wrote them.

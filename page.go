@@ -22,6 +22,20 @@ var files embed.FS
 type vaultPage struct {
 	Vault  registry.Vault
 	Report *Report // nil when the vault could not be read
+	Days   []Day   // every day it was read, oldest first
+}
+
+// shownDays is how many days a vault's page lists. The file of all days has the rest.
+const shownDays = 30
+
+// Recent is the latest days, newest first. One day alone shows no change, so it gives none.
+func (v vaultPage) Recent() []Day {
+	if len(v.Days) < 2 {
+		return nil
+	}
+	days := slices.Clone(v.Days[max(0, len(v.Days)-shownDays):])
+	slices.Reverse(days)
+	return days
 }
 
 // Piece is one stretch of a vault's tape.
@@ -41,7 +55,7 @@ func (v vaultPage) Tape() []Piece {
 		{Name: "In other contracts, by their own books", Class: "other", Amount: r.InOthers},
 	}
 	for i, piece := range pieces {
-		pieces[i].Width = min(r.part(piece.Amount.value), left)
+		pieces[i].Width = min(share(piece.Amount.value, r.Claimed.value), left)
 		left -= pieces[i].Width
 	}
 	return pieces
@@ -76,7 +90,8 @@ func lastRead(pages []vaultPage) time.Time {
 }
 
 var helpers = template.FuncMap{
-	"percent": func(r *Report) string { return strconv.FormatFloat(r.Seen(), 'f', -1, 64) + "%" },
+	// percent writes the share that is seen, of a report or of a day in the history.
+	"percent": func(r interface{ Seen() float64 }) string { return strconv.FormatFloat(r.Seen(), 'f', -1, 64) + "%" },
 	"date":    func(t time.Time) string { return t.UTC().Format("2 January 2006, 15:04 UTC") },
 	"day":     func(t time.Time) string { return t.UTC().Format("2 January 2006") },
 	"short":   func(address string) string { return address[:6] + "..." + address[len(address)-6:] },
@@ -90,11 +105,12 @@ var helpers = template.FuncMap{
 }
 
 // build writes the whole site into dir.
-func build(dir string, pages []vaultPage) error {
+func build(dir string, pages []vaultPage, history History) error {
 	if err := write(dir, "index.html", "index.html", map[string]any{"Root": "", "Vaults": pages, "Read": lastRead(pages)}); err != nil {
 		return err
 	}
 	for _, page := range pages {
+		page.Days = history[page.Vault.ID]
 		data := map[string]any{"Root": "../../", "Page": page, "Read": lastRead(pages)}
 		if err := write(dir, "vault/"+page.Vault.ID+"/index.html", "vault.html", data); err != nil {
 			return err

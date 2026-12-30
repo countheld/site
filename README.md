@@ -18,7 +18,8 @@ The numbers come from the [checker](https://github.com/countheld/checker). The l
 
 - **People about to put money in a Stellar vault.** They look the vault up. They need no account and no wallet.
 - **Wallets and apps that offer vaults to their users**, who have to check them first.
-- **Sites and researchers that publish vault totals.** The same numbers are in `data.json` next to the pages.
+- **Sites and researchers that publish vault totals.** The same numbers are in `data.json` next to the pages, and every
+  day's totals are in `history.json`.
 
 ## See it on your computer
 
@@ -41,6 +42,8 @@ Then open `public/index.html`.
 - A vault that could not be read says so. It never shows a zero instead.
 - 99.99% is written as 99.9%, never as 100%.
 - If no vault could be read, the old page stays up with its old date.
+- Each vault's page lists the last 30 days it was read. A day when it could not be read is left out, not filled in.
+  History starts on 30 December 2026: a day is not worked out after the fact.
 - The pages have no scripts and load nothing from other sites, so nobody is tracked.
 
 ## Licence

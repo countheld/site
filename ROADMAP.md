@@ -6,7 +6,7 @@
 - [x] 1.2 A list page and a page for each vault (26 Dec 2026)
 - [x] 1.3 Automatic checks on every change (26 Dec 2026)
 - [x] 1.4 Online, and read again once a day (30 Dec 2026)
-- [ ] 1.5 How each vault's numbers changed over time
+- [x] 1.5 How each vault's numbers changed over time (30 Dec 2026)
 - [ ] 1.6 Other languages
 - [x] 1.7 What linked wallets have borrowed, on both pages (30 Dec 2026)
 - [x] 1.8 The part of a total the vault's operator can set, and when they last did, on each vault's page (30 Dec 2026)

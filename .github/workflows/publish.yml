@@ -35,8 +35,21 @@ jobs:
         # The checker fails when any vault cannot be read. The page then says so for that vault, and the others still
         # show. The next step stops everything if no vault could be read.
         run: /tmp/checker -json > latest.json || echo "::warning::Some vaults could not be read"
-      - run: go run .
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        id: pages
+      - name: Fetch the days already published
+        # There is no database. The history is the file published last time. If it cannot be fetched, the run stops
+        # and the page stays as it was, so no day is lost.
+        env:
+          URL: ${{ steps.pages.outputs.base_url }}/history.json
+        run: |
+          code=$(curl -sS --retry 3 -o previous.json -w '%{http_code}' "$URL?run=$GITHUB_RUN_ID")
+          case "$code" in
+            200) echo "HISTORY=previous.json" >> "$GITHUB_ENV" ;;
+            404) echo "::warning::No history is published yet, so it starts today" ;;
+            *) echo "::error::Could not fetch the history ($code)"; exit 1 ;;
+          esac
+      - run: go run . -history "$HISTORY"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: public

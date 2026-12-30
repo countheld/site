@@ -4,3 +4,4 @@
 *.exe
 /public/
 /latest.json
+/previous.json

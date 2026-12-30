@@ -33,6 +33,13 @@
 <tr><th scope="row">Marked as repaid so far</th><td>{{.Repaid.Full}}</td></tr>
 </table></section>{{end}}
 {{else}}<section class="count"><p class="big">This vault could not be read this time.</p><p>That says nothing about the vault. The check runs again tomorrow.</p></section>{{end}}
+{{with $page.Recent}}<section><h2>Day by day</h2>
+<p>A change can come from the vault, or from this check learning to see more.</p>
+<table class="days">
+<thead><tr><th scope="col">Day</th><th scope="col">The vault says it has</th><th scope="col">Can be seen</th></tr></thead>
+{{range .}}<tr><th scope="row">{{.Label}}</th><td>{{.Claimed.Full}}</td><td>{{if .Claimed.Zero}}holds nothing{{else}}{{.Bound}}{{percent .}}{{end}}</td></tr>
+{{end}}</table>
+<p><a href="{{$.Root}}history.json">Every day, as a file</a></p></section>{{end}}
 <section><h2>Where the total comes from</h2>
 <p>{{$v.Total}}</p>
 {{with $page.Report}}{{$symbol := .Asset.Symbol}}{{with .ByHand}}<p>The part of this total that the vault's operator can set is <b>{{.Amount.Full}} {{$symbol}}</b>. {{with .LastSet}}The operator last set it on {{day .At}}, {{.Moved}}.{{else}}{{with .NotSetSince}}The operator has not set it since {{day .}}.{{else}}We cannot say when it was last set, because the vault runs code we have not read.{{end}}{{end}} Money that the contract itself moves can change it too.</p>

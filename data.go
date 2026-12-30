@@ -23,6 +23,12 @@ func (a *Amount) UnmarshalText(text []byte) error {
 	return nil
 }
 
+// MarshalText writes the amount exactly, so that it can be read back.
+func (a Amount) MarshalText() ([]byte, error) {
+	places, _ := a.value.FloatPrec()
+	return []byte(a.value.FloatString(places)), nil
+}
+
 // Zero says whether there is nothing.
 func (a Amount) Zero() bool { return a.value.Sign() == 0 }
 
@@ -161,20 +167,20 @@ func (r Report) Bound() string {
 	return ""
 }
 
-// part is how much of the claim an amount is, from 0 to 100. It is cut to one decimal, so only all of it is 100.
-func (r Report) part(amount *big.Rat) float64 {
-	if r.Claimed.value.Sign() <= 0 {
+// share is how much of the claim an amount is, from 0 to 100. It is cut to one decimal, so only all of it is 100.
+func share(amount, claimed *big.Rat) float64 {
+	if claimed.Sign() <= 0 {
 		return 0
 	}
-	share := new(big.Rat).Quo(amount, r.Claimed.value)
-	n := new(big.Int).Mul(share.Num(), big.NewInt(1000))
-	n.Quo(n, share.Denom())
+	of := new(big.Rat).Quo(amount, claimed)
+	n := new(big.Int).Mul(of.Num(), big.NewInt(1000))
+	n.Quo(n, of.Denom())
 	return min(max(float64(n.Int64())/10, 0), 100)
 }
 
 // Seen is how much of the claim can be seen, from 0 to 100.
 func (r Report) Seen() float64 {
-	return r.part(new(big.Rat).Sub(r.Claimed.value, r.NotShown.value))
+	return share(new(big.Rat).Sub(r.Claimed.value, r.NotShown.value), r.Claimed.value)
 }
 
 // Result is one vault in the checker's file: a report, or the reason there is none.

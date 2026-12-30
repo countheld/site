@@ -10,6 +10,7 @@ Thanks for helping. Wording and layout fixes are good first changes.
 
 - `data.go` reads the checker's file and refuses one with gaps.
 - `page.go` puts it together with the registry and writes the pages.
+- `history.go` keeps one reading a day for each vault. The only copy is the published `history.json`.
 - `templates/` and `static/` hold the pages and their look.
 
 A wrong number belongs in the [checker](https://github.com/countheld/checker). A wrong fact about a vault, or a new

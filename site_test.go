@@ -162,7 +162,7 @@ func TestPages(t *testing.T) {
 		{Vault: registry.Vault{ID: "b", Name: "Vault B", Contract: contract}},
 	}
 	dir := t.TempDir()
-	if err := build(dir, pages); err != nil {
+	if err := build(dir, pages, nil); err != nil {
 		t.Fatal(err)
 	}
 	for page, wants := range map[string][]string{
@@ -205,7 +205,7 @@ func TestPagesShowWhatWasBorrowed(t *testing.T) {
 	} {
 		dir := t.TempDir()
 		page := vaultPage{Vault: registry.Vault{ID: "a", Name: "A", Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: one(t, tt.raw)}
-		if err := build(dir, []vaultPage{page}); err != nil {
+		if err := build(dir, []vaultPage{page}, nil); err != nil {
 			t.Fatal(err)
 		}
 		for path, wants := range map[string][]string{"index.html": tt.index, "vault/a/index.html": tt.onVault} {
@@ -239,7 +239,7 @@ func TestPagesShowWhatTheOperatorCanSet(t *testing.T) {
 	} {
 		dir := t.TempDir()
 		page := vaultPage{Vault: registry.Vault{ID: "a", Name: "A", Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: one(t, withByHand(good, tt.byHand))}
-		if err := build(dir, []vaultPage{page}); err != nil {
+		if err := build(dir, []vaultPage{page}, nil); err != nil {
 			t.Fatal(err)
 		}
 		got := contents(t, dir, "vault/a/index.html")
@@ -263,7 +263,7 @@ func TestPagesAtTheEnds(t *testing.T) {
 	} {
 		dir := t.TempDir()
 		page := vaultPage{Vault: registry.Vault{ID: "a", Name: "A", Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: one(t, tt.raw)}
-		if err := build(dir, []vaultPage{page}); err != nil {
+		if err := build(dir, []vaultPage{page}, nil); err != nil {
 			t.Fatal(err)
 		}
 		index, vault := contents(t, dir, "index.html"), contents(t, dir, "vault/a/index.html")
@@ -287,7 +287,7 @@ func TestPagesAtTheEnds(t *testing.T) {
 func TestLinksInsideTheSite(t *testing.T) {
 	dir := t.TempDir()
 	page := vaultPage{Vault: registry.Vault{ID: "a", Name: "A", Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: one(t, file("1", "1", "0", "0", "0"))}
-	if err := build(dir, []vaultPage{page}); err != nil {
+	if err := build(dir, []vaultPage{page}, nil); err != nil {
 		t.Fatal(err)
 	}
 	link := regexp.MustCompile(`(?:href|src)="([^"]*)"`)
@@ -330,28 +330,34 @@ func TestWordsThatAccuse(t *testing.T) {
 	}
 }
 
+// fileFor is a checker's file with every one of the vaults in it, each half seen.
+func fileFor(vaults []registry.Vault) string {
+	parts := []string{}
+	for _, v := range vaults {
+		one := strings.TrimSuffix(strings.TrimPrefix(file("100", "50", "0", "0", "50"), "["), "]")
+		parts = append(parts, strings.Replace(one, `"id":"a"`, `"id":"`+v.ID+`"`, 1))
+	}
+	return "[" + strings.Join(parts, ",") + "]"
+}
+
 func TestRun(t *testing.T) {
 	vaults, err := registry.All()
 	if err != nil {
 		t.Fatal(err)
 	}
-	parts := []string{}
-	for _, v := range vaults {
-		parts = append(parts, strings.Replace(strings.TrimSuffix(strings.TrimPrefix(file("100", "50", "0", "0", "50"), "["), "]"), `"id":"a"`, `"id":"`+v.ID+`"`, 1))
-	}
 	dir := t.TempDir()
 	data, out := filepath.Join(dir, "in.json"), filepath.Join(dir, "out")
-	raw := "[" + strings.Join(parts, ",") + "]"
+	raw := fileFor(vaults)
 	if err := os.WriteFile(data, []byte(raw), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := run(data, out); err != nil {
+	if err := run(data, "", out); err != nil {
 		t.Fatal(err)
 	}
 	if contents(t, out, "data.json") != raw {
 		t.Error("data.json is not what the checker wrote")
 	}
-	if err := run(filepath.Join(dir, "nope.json"), out); err == nil {
+	if err := run(filepath.Join(dir, "nope.json"), "", out); err == nil {
 		t.Error("no error for a file that is not there")
 	}
 }
