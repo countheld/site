@@ -7,6 +7,13 @@ head=${2:-HEAD}
 
 changed=$(git diff --name-only "$base...$head")
 messages=$(git log --format=%B "$base..$head")
+authors=$(git log --format=%an "$base..$head" | sort -u)
+
+# Dependabot cannot write that line, and its updates are not roadmap work.
+if [ "$authors" = 'dependabot[bot]' ]; then
+	echo "Roadmap check passed: a dependency update."
+	exit 0
+fi
 
 if [ -z "$changed" ] || printf '%s\n' "$changed" | grep -qx 'ROADMAP.md' ||
 	printf '%s\n' "$messages" | grep -qiE '^Roadmap: none - [^[:space:]]'; then
