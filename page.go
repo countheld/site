@@ -94,7 +94,12 @@ var helpers = template.FuncMap{
 	"percent": func(r interface{ Seen() float64 }) string { return strconv.FormatFloat(r.Seen(), 'f', -1, 64) + "%" },
 	"date":    func(t time.Time) string { return t.UTC().Format("2 January 2006, 15:04 UTC") },
 	"day":     func(t time.Time) string { return t.UTC().Format("2 January 2006") },
-	"short":   func(address string) string { return address[:6] + "..." + address[len(address)-6:] },
+	// written is a day from the list, such as 2026-12-31, as the page writes days.
+	"written": func(date string) (string, error) {
+		day, err := time.Parse(time.DateOnly, date)
+		return day.Format("2 January 2006"), err
+	},
+	"short": func(address string) string { return address[:6] + "..." + address[len(address)-6:] },
 	// explorer is a page where anyone can look an address up.
 	"explorer": func(address string) string {
 		if strings.HasPrefix(address, "G") {

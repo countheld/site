@@ -21,6 +21,9 @@
 </table>
 {{if not .NotShown.Zero}}<p class="note">"Not shown" does not mean the money is gone. It means this check cannot see where it is.</p>{{end}}
 </section>
+{{with $v.SentOn}}<section><h2>Where the linked wallet sent money</h2>
+<p>From public records, as they stood on {{written .Read}}. This is not part of the count above: sending money somewhere does not show that it is there now. Money moved into the vault itself or into lending pools is left out. A vault may invest through other accounts and networks, so this is not by itself a sign of anything wrong.</p>
+<ul class="links">{{range .Lines}}<li><a href="{{.Link}}">{{.Shows}}</a></li>{{end}}</ul></section>{{end}}
 {{if .AlsoSeen}}<section><h2>Other tokens in the same wallets</h2>
 <p>These are in the wallets, or put into Blend pools by them, and may be part of the money too. Any token can call itself anything, so each name links to the token itself. We do not guess what they are worth, so they are not counted above.</p>
 <table class="tokens">{{range .AlsoSeen}}<tr><th scope="row"><a href="{{explorer .Token.Contract}}">{{.Token.Symbol}}</a>{{with index $.Listed .Token.Contract}}: shares of <a href="../{{.ID}}/">{{.Name}}</a>, a vault on this list{{end}}</th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}

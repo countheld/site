@@ -451,3 +451,24 @@ func TestEveryOtherTokenLinksToItsContract(t *testing.T) {
 		}
 	}
 }
+
+// Where the wallets sent money is dated, linked line by line, and said to be outside the count.
+func TestWhereTheWalletsSentMoneyIsShownWithItsDay(t *testing.T) {
+	sent := &registry.SentOn{Read: "2026-12-31", Lines: []registry.Evidence{{Shows: "5 USDC went to another account", Link: "https://example.com/first"}}}
+	dir := t.TempDir()
+	if err := build(dir, []vaultPage{
+		{Vault: registry.Vault{ID: "a", Name: "Vault A", Contract: "CVAULT", SentOn: sent}, Report: one(t, file("100", "0", "0", "0", "100"))},
+		{Vault: registry.Vault{ID: "b", Name: "Vault B", Contract: "COTHER"}, Report: one(t, file("100", "0", "0", "0", "100"))},
+	}, nil); err != nil {
+		t.Fatal(err)
+	}
+	got := contents(t, dir, "vault/a/index.html")
+	for _, want := range []string{"31 December 2026", `<a href="https://example.com/first">5 USDC went to another account</a>`, "not part of the count"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the page does not have %q", want)
+		}
+	}
+	if strings.Contains(contents(t, dir, "vault/b/index.html"), "not part of the count") {
+		t.Error("a vault with no note has one")
+	}
+}
