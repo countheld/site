@@ -22,3 +22,4 @@
 - [x] 1.18 Linking each other token to its contract, as names can repeat (31 Dec 2026)
 - [x] 1.19 Showing where a manager's wallet sent money, with its proof (31 Dec 2026)
 - [x] 1.20 Failing the daily run when an unlisted token arrives in a linked wallet (31 Dec 2026)
+- [x] 1.21 Saying beside the percentage that other tokens are left out of it (31 Dec 2026)

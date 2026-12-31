@@ -472,3 +472,25 @@ func TestWhereTheWalletsSentMoneyIsShownWithItsDay(t *testing.T) {
 		t.Error("a vault with no note has one")
 	}
 }
+
+// A percentage that leaves tokens out says so beside the number, not only further down.
+func TestThePercentageSaysWhenOtherTokensAreLeftOut(t *testing.T) {
+	held := `"also_seen":[{"token":{"symbol":"FUND","contract":"CFUND"},"amount":"5"}]`
+	with := func(raw string) string { return strings.Replace(raw, `"also_seen":[]`, held, 1) }
+	for name, c := range map[string]struct {
+		report string
+		want   bool
+	}{
+		"some not shown, and tokens": {with(file("100", "10", "0", "0", "90")), true},
+		"some not shown, no tokens":  {file("100", "10", "0", "0", "90"), false},
+		"all shown, and tokens":      {with(file("100", "100", "0", "0", "0")), false},
+	} {
+		dir := t.TempDir()
+		if err := build(dir, []vaultPage{{Vault: registry.Vault{ID: "a", Name: "Vault A", Contract: "CVAULT"}, Report: one(t, c.report)}}, nil); err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(contents(t, dir, "vault/a/index.html"), "This figure leaves out"); got != c.want {
+			t.Errorf("%s: says it %v, want %v", name, got, c.want)
+		}
+	}
+}

@@ -12,7 +12,8 @@
 {{if .CodeChanged}}<p><b>This vault's code has changed since we wrote about it.</b> This check may now miss something, and what is said below about where the total comes from may no longer be true.</p>
 {{end}}{{if .Claimed.Zero}}<p class="big">The vault says it holds nothing.</p>
 {{else}}<p class="big"><b>{{.Bound}}{{percent .}}</b> of the money can be seen</p>
-<div class="tape tall" aria-hidden="true">{{range $page.Tape}}<i class="{{.Class}}" style="width:{{.Width}}%"></i>{{end}}</div>{{end}}
+{{if and .AlsoSeen (not .NotShown.Zero)}}<p>This figure leaves out other tokens in the linked wallets. They are <a href="#other-tokens">listed below</a>, with no price.</p>
+{{end}}<div class="tape tall" aria-hidden="true">{{range $page.Tape}}<i class="{{.Class}}" style="width:{{.Width}}%"></i>{{end}}</div>{{end}}
 <table>
 <tr class="total"><th scope="row">The vault says it has</th><td>{{.Claimed.Full}} {{$asset}}</td></tr>
 {{range $page.Tape}}<tr><th scope="row"><span class="swatch {{.Class}}"></span>{{.Name}}</th><td>{{.Amount.Full}}</td></tr>
@@ -24,7 +25,7 @@
 {{with $v.SentOn}}<section><h2>Where the linked wallet sent money</h2>
 <p>From public records, as they stood on {{written .Read}}. This is not part of the count above: sending money somewhere does not show that it is there now. Tokens that came to the wallet are not counted either, as we do not guess what they are worth; they are listed further down. Money moved into the vault itself or into lending pools is left out. A vault may invest through other accounts and networks, so this is not by itself a sign of anything wrong.</p>
 <ul class="links">{{range .Lines}}<li><a href="{{.Link}}">{{.Shows}}</a></li>{{end}}</ul></section>{{end}}
-{{if .AlsoSeen}}<section><h2>Other tokens in the same wallets</h2>
+{{if .AlsoSeen}}<section id="other-tokens"><h2>Other tokens in the same wallets</h2>
 <p>These are in the wallets, or put into Blend pools by them, and may be part of the money too. Any token can call itself anything, so each name links to the token itself. We do not guess what they are worth, so they are not counted above.</p>
 <table class="tokens">{{range .AlsoSeen}}<tr><th scope="row"><a href="{{explorer .Token.Contract}}">{{.Token.Symbol}}</a>{{with index $.Listed .Token.Contract}}: shares of <a href="../{{.ID}}/">{{.Name}}</a>, a vault on this list{{end}}</th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}
 {{if .AlsoOwed}}<section><h2>Other tokens those wallets have borrowed</h2>
