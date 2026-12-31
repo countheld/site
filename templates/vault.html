@@ -22,11 +22,11 @@
 {{if not .NotShown.Zero}}<p class="note">"Not shown" does not mean the money is gone. It means this check cannot see where it is.</p>{{end}}
 </section>
 {{if .AlsoSeen}}<section><h2>Other tokens in the same wallets</h2>
-<p>These are in the wallets, or put into Blend pools by them, and may be part of the money too. We do not guess what they are worth, so they are not counted above.</p>
-<table class="tokens">{{range .AlsoSeen}}<tr><th scope="row">{{.Token.Symbol}}{{with index $.Listed .Token.Contract}}: shares of <a href="../{{.ID}}/">{{.Name}}</a>, a vault on this list{{end}}</th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}
+<p>These are in the wallets, or put into Blend pools by them, and may be part of the money too. Any token can call itself anything, so each name links to the token itself. We do not guess what they are worth, so they are not counted above.</p>
+<table class="tokens">{{range .AlsoSeen}}<tr><th scope="row"><a href="{{explorer .Token.Contract}}">{{.Token.Symbol}}</a>{{with index $.Listed .Token.Contract}}: shares of <a href="../{{.ID}}/">{{.Name}}</a>, a vault on this list{{end}}</th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}
 {{if .AlsoOwed}}<section><h2>Other tokens those wallets have borrowed</h2>
 <p>This is owed back to Blend lending pools. We do not guess what it is worth, so it is not taken off above.</p>
-<table class="tokens">{{range .AlsoOwed}}<tr><th scope="row">{{.Token.Symbol}}</th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}
+<table class="tokens">{{range .AlsoOwed}}<tr><th scope="row"><a href="{{explorer .Token.Contract}}">{{.Token.Symbol}}</a></th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}
 {{with .Loans}}<section><h2>The money is lent out</h2>
 <p>This is what the lending contracts themselves say. They do not show whether a borrower has paid some other way.</p>
 <table>

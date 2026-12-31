@@ -433,3 +433,21 @@ func TestPagesSayWhenTheContractIsArchived(t *testing.T) {
 		}
 	}
 }
+
+// Any token can call itself anything, so a name alone does not say which token was seen.
+func TestEveryOtherTokenLinksToItsContract(t *testing.T) {
+	seen := `"also_seen":[{"token":{"symbol":"SAME","contract":"CFIRSTONE"},"amount":"5"},{"token":{"symbol":"SAME","contract":"CSECONDONE"},"amount":"6"}]`
+	owed := `"also_owed":[{"token":{"symbol":"DEBT","contract":"CBORROWED"},"amount":"7"}]`
+	raw := strings.Replace(file("100", "0", "0", "0", "100"), `"also_seen":[]`, seen, 1)
+	raw = strings.Replace(raw, `"also_owed":[]`, owed, 1)
+	dir := t.TempDir()
+	if err := build(dir, []vaultPage{{Vault: registry.Vault{ID: "a", Name: "Vault A", Contract: "CVAULT"}, Report: one(t, raw)}}, nil); err != nil {
+		t.Fatal(err)
+	}
+	got := contents(t, dir, "vault/a/index.html")
+	for _, contract := range []string{"CFIRSTONE", "CSECONDONE", "CBORROWED"} {
+		if want := `href="https://stellar.expert/explorer/public/contract/` + contract + `"`; !strings.Contains(got, want) {
+			t.Errorf("no link to %s", contract)
+		}
+	}
+}

@@ -19,3 +19,4 @@
 - [x] 1.15 Writing down how the site works and what it cannot tell you (30 Dec 2026)
 - [x] 1.16 Trying the publishing step again when GitHub cannot find the upload (31 Dec 2026)
 - [x] 1.17 Keeping long token names inside a small screen (31 Dec 2026)
+- [x] 1.18 Linking each other token to its contract, as names can repeat (31 Dec 2026)
