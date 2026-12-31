@@ -20,6 +20,9 @@ jobs:
         with:
           go-version: stable # the go.mod version is the oldest that builds it, and no longer gets fixes
           check-latest: true
+      - name: The oldest Go that builds it has not moved
+        # An update to a library can raise it, and the checks below would still pass, as they use the newest Go.
+        run: grep -qx 'go 1.25.0' go.mod || { echo "go.mod asks for a newer Go. If that is meant, change this step too."; exit 1; }
       - name: Formatting
         run: test -z "$(gofmt -l .)" || { gofmt -d .; exit 1; }
       - run: go mod tidy -diff
