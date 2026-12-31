@@ -25,8 +25,13 @@ func needsLooking(data string) error {
 		switch result := results[id]; {
 		case result.Report == nil:
 			found = append(found, fmt.Sprintf("%s could not be read: %s", id, result.Error))
-		case result.Report.CodeChanged:
-			found = append(found, id+": its code changed since its registry entry was written")
+		default:
+			if result.Report.CodeChanged {
+				found = append(found, id+": its code changed since its registry entry was written")
+			}
+			for _, a := range result.Report.Unlisted {
+				found = append(found, fmt.Sprintf("%s: token %s arrived at %s and its registry entry does not name it", id, a.Token, a.Wallet))
+			}
 		}
 	}
 	if len(found) == 0 {

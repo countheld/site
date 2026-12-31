@@ -142,15 +142,21 @@ type Report struct {
 	Code        string    `json:"code"`
 	CodeChanged bool      `json:"code_changed"` // the vault no longer runs the code its registry entry was written against
 	Archived    bool      `json:"archived"`     // its storage rent ran out and the network put its contract away
-	Asset       Token     `json:"asset"`
-	Claimed     Amount    `json:"claimed"`
-	InContract  Amount    `json:"in_contract"`
-	InWallets   Amount    `json:"in_wallets"`
-	InOthers    Amount    `json:"in_others"`
-	Borrowed    Amount    `json:"borrowed"`
-	NotShown    Amount    `json:"not_shown"`
-	Wallets     []string  `json:"wallets"`
-	Places      []struct {
+	// Unlisted are tokens that arrived in a linked wallet lately and that the registry entry does not name. The pages
+	// show nothing of them until someone has looked.
+	Unlisted []struct {
+		Token  string `json:"token"`
+		Wallet string `json:"wallet"`
+	} `json:"unlisted"`
+	Asset      Token    `json:"asset"`
+	Claimed    Amount   `json:"claimed"`
+	InContract Amount   `json:"in_contract"`
+	InWallets  Amount   `json:"in_wallets"`
+	InOthers   Amount   `json:"in_others"`
+	Borrowed   Amount   `json:"borrowed"`
+	NotShown   Amount   `json:"not_shown"`
+	Wallets    []string `json:"wallets"`
+	Places     []struct {
 		Contract string `json:"contract"`
 		Amount   Amount `json:"amount"`
 	} `json:"places"`

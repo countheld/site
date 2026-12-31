@@ -10,12 +10,13 @@ func TestWhichVaultsNeedSomeoneToLook(t *testing.T) {
 	fine = strings.TrimSuffix(strings.TrimPrefix(fine, "["), "]")
 	changed := strings.Replace(strings.Replace(fine, `"id":"fine"`, `"id":"changed"`, 1), `"code":"c0de",`, `"code":"c0de","code_changed":true,`, 1)
 	unread := `{"id":"unread","error":"the server did not answer"}`
+	arrived := strings.Replace(strings.Replace(fine, `"id":"fine"`, `"id":"new"`, 1), `"code":"c0de",`, `"code":"c0de","unlisted":[{"token":"CTOKEN","wallet":"GWALLET"}],`, 1)
 
 	if err := needsLooking(saved(t, "["+fine+"]")); err != nil {
 		t.Errorf("nothing is wrong, and got %v", err)
 	}
-	err := needsLooking(saved(t, "["+strings.Join([]string{unread, fine, changed}, ",")+"]"))
-	want := "someone needs to look:\nchanged: its code changed since its registry entry was written\nunread could not be read: the server did not answer"
+	err := needsLooking(saved(t, "["+strings.Join([]string{unread, fine, changed, arrived}, ",")+"]"))
+	want := "someone needs to look:\nchanged: its code changed since its registry entry was written\nnew: token CTOKEN arrived at GWALLET and its registry entry does not name it\nunread could not be read: the server did not answer"
 	if err == nil || err.Error() != want {
 		t.Errorf("got %v", err)
 	}

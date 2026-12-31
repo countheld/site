@@ -47,7 +47,8 @@ the page keeps its old date.
 - A vault that says it holds nothing gets no percentage.
 - A vault that could not be read says so. It never shows a zero instead.
 - A vault that no longer runs the code we wrote about says so on both pages.
-- When either of those happens, the daily run is marked failed after publishing, so someone looks.
+- When either of those happens, the daily run is marked failed after publishing, so someone looks. So it is when a
+  token the list does not name arrives in a linked wallet.
 - 99.99% is written as 99.9%, never as 100%.
 - If no vault could be read, the old page stays up with its old date.
 - Each vault's page lists the last 30 days it was read. A day when it could not be read is left out, not filled in.
