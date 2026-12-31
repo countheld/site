@@ -56,7 +56,7 @@ the page keeps its old date.
 
 ## What the page cannot tell you
 
-- **What is true now.** Vaults are read once a day, and numbers can change a minute later. Each vault's page shows when.
+- **What is true now.** Vaults are read once a day, and numbers can change a minute later. Each page shows when.
 - **Anything the checker cannot see.** Its [limits](https://github.com/countheld/checker#what-it-cannot-see) are this
   page's limits.
 - **Whether a vault is safe.** It shows where money can be seen, not what may happen to it.
