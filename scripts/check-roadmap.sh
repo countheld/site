@@ -7,7 +7,7 @@ head=${2:-HEAD}
 
 changed=$(git diff --name-only "$base...$head")
 messages=$(git log --format=%B "$base..$head")
-authors=$(git log --format=%an "$base..$head" | sort -u)
+authors=$(git log --no-merges --format=%an "$base..$head" | sort -u)
 
 # Dependabot cannot write that line, and its updates are not roadmap work.
 if [ "$authors" = 'dependabot[bot]' ]; then
