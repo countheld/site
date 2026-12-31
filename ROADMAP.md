@@ -17,3 +17,4 @@
 - [x] 1.13 Saying when a token in a wallet is shares of another vault on the list (30 Dec 2026)
 - [x] 1.14 Saying when the network has archived a vault's contract (30 Dec 2026)
 - [x] 1.15 Writing down how the site works and what it cannot tell you (30 Dec 2026)
+- [x] 1.16 Trying the publishing step again when GitHub cannot find the upload (31 Dec 2026)
