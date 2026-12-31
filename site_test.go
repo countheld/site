@@ -463,7 +463,7 @@ func TestWhereTheWalletsSentMoneyIsShownWithItsDay(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := contents(t, dir, "vault/a/index.html")
-	for _, want := range []string{"31 December 2026", `<a href="https://example.com/first">5 USDC went to another account</a>`, "not part of the count"} {
+	for _, want := range []string{"31 December 2026", `<a href="https://example.com/first">5 USDC went to another account</a>`, "not part of the count", "Tokens that came to the wallet are not counted either"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the page does not have %q", want)
 		}

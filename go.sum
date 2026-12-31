@@ -1,9 +1,9 @@
 github.com/cenkalti/backoff/v4 v4.3.0 h1:MyRJ/UdXutAwSAT+s3wNd7MfTIcy71VQueUuFK343L8=
 github.com/cenkalti/backoff/v4 v4.3.0/go.mod h1:Y3VNntkOUPxTVeUxJ/G5vcM//AlwfmyYozVcomhLiZE=
-github.com/countheld/checker v0.0.0-20261231111429-617e011fee19 h1:UvwaAO+IuXe1glee2soWPeJ62Rpf8/5iN4kiMaiEeE4=
-github.com/countheld/checker v0.0.0-20261231111429-617e011fee19/go.mod h1:sTxLpi1EHda7ns7t2bw7dCbtS5UX5++I3PxjYn8VrGQ=
-github.com/countheld/registry v0.0.0-20261231113619-e713b69d4d84 h1:2nIXEmw8bSvVk3t+0GTW9EgwjFcC2TtQReuH5iCUaUQ=
-github.com/countheld/registry v0.0.0-20261231113619-e713b69d4d84/go.mod h1:QVN9U8Ra85QebZiILr91fxWgXNp5gZAzXp4LgBaiucQ=
+github.com/countheld/checker v0.0.0-20261231120524-95f0b08de5af h1:1jIpZFRRAKwzQCU3OoGrUfxDvfW46ZUjdtim65e8aw0=
+github.com/countheld/checker v0.0.0-20261231120524-95f0b08de5af/go.mod h1:PjmQYP6OnFr5UGIGhr58WYbVU9DYwQt4DBznkBe2h4E=
+github.com/countheld/registry v0.0.0-20261231120120-d7627da72a10 h1:iCxPo3iUQqODhs9SbsGxeXXmPXywosuxqgLeLDfu3fI=
+github.com/countheld/registry v0.0.0-20261231120120-d7627da72a10/go.mod h1:QVN9U8Ra85QebZiILr91fxWgXNp5gZAzXp4LgBaiucQ=
 github.com/creachadair/jrpc2 v1.2.0 h1:SXr0OgnwM0X18P+HccJP0uT3KGSDk/BCSRlJBvE2bMY=
 github.com/creachadair/jrpc2 v1.2.0/go.mod h1:66uKSdr6tR5ZeNvkIjDSbbVUtOv0UhjS/vcd8ECP7Iw=
 github.com/creachadair/mds v0.13.4 h1:RgU0MhiVqkzp6/xtNWhK6Pw7tDeaVuGFtA0UA2RBYvY=
