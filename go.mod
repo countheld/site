@@ -2,11 +2,11 @@ module github.com/countheld/site
 
 go 1.25.0
 
-require github.com/countheld/registry v0.0.0-20261230184246-042c881f1920
+require github.com/countheld/registry v0.0.0-20261231095753-78c2388c5386
 
 require (
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
-	github.com/countheld/checker v0.0.0-20261230191328-82cc6afc2aa3 // indirect
+	github.com/countheld/checker v0.0.0-20261231104917-efbd52647799 // indirect
 	github.com/creachadair/jrpc2 v1.2.0 // indirect
 	github.com/creachadair/mds v0.13.4 // indirect
 	github.com/klauspost/compress v1.20.5 // indirect
