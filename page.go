@@ -89,7 +89,11 @@ func lastRead(pages []vaultPage) time.Time {
 	return last
 }
 
+// priceSource is where the price contract the checker asks can be looked at.
+const priceSource = "https://stellar.expert/explorer/public/contract/CBMGLKUQZVSAIL5CPDDAWSUY7MAKXISHMOZEVLMBUWBMFGHRJSR4WYRF"
+
 var helpers = template.FuncMap{
+	"priceSource": func() string { return priceSource },
 	// percent writes the share that is seen, of a report or of a day in the history.
 	"percent": func(r interface{ Seen() float64 }) string { return strconv.FormatFloat(r.Seen(), 'f', -1, 64) + "%" },
 	"date":    func(t time.Time) string { return t.UTC().Format("2 January 2006, 15:04 UTC") },

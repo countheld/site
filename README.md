@@ -43,7 +43,10 @@ the page keeps its old date.
 - Vaults are in order of name, and every vault gets the same layout. There are no scores and no warning colours.
 - "Not shown" is explained wherever it appears: it does not mean the money is gone.
 - Where the vault's operator can set part of the total, its page says how much, and when they last did.
-- Money a linked wallet has borrowed is taken off. Other tokens it has borrowed are listed, with no price.
+- Money a linked wallet has borrowed is taken off. Other tokens it has borrowed are listed and are not in the
+  percentage.
+- Other tokens a linked wallet holds are not in the percentage either. Where a price is published on Stellar, it is
+  shown beside them with its day, as someone else's figure for what they are worth.
 - A vault that says it holds nothing gets no percentage.
 - A vault that could not be read says so. It never shows a zero instead.
 - A vault that no longer runs the code we wrote about says so on both pages.

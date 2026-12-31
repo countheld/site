@@ -494,3 +494,22 @@ func TestThePercentageSaysWhenOtherTokensAreLeftOut(t *testing.T) {
 		}
 	}
 }
+
+// A published price is shown beside the number with its source and day, and never added into what was seen.
+func TestAPublishedPriceIsShownBesideTheNumberAndNotInIt(t *testing.T) {
+	held := `"other_worth":"40","also_seen":[{"token":{"symbol":"FUND","contract":"CFUND"},"amount":"35","price":{"usd":"1.14285714","at":"2026-12-26T12:00:00Z","worth":"40"}},{"token":{"symbol":"ODD","contract":"CODD"},"amount":"7"}]`
+	raw := strings.Replace(file("100", "10", "0", "0", "90"), `"also_seen":[]`, held, 1)
+	dir := t.TempDir()
+	if err := build(dir, []vaultPage{{Vault: registry.Vault{ID: "a", Name: "Vault A", Contract: "CVAULT"}, Report: one(t, raw)}}, nil); err != nil {
+		t.Fatal(err)
+	}
+	page := contents(t, dir, "vault/a/index.html")
+	for _, want := range []string{"come to about <b>40 USDC</b>", "<b>At least 10%</b>", "90.00", "40.00 USDC at $1.1428, 26 December 2026", "no price", priceSource} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the page lacks %q", want)
+		}
+	}
+	if _, err := readResults(strings.NewReader(strings.Replace(raw, `,"worth":"40"`, "", 1))); err == nil {
+		t.Error("a price with its worth left out was accepted")
+	}
+}

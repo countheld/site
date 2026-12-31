@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"math/big"
+	"slices"
 	"strings"
 	"time"
 )
@@ -36,6 +37,12 @@ func (a Amount) Zero() bool { return a.value.Sign() == 0 }
 func (a Amount) Full() string {
 	whole, cents := cut(a.value, 2)
 	return group(whole) + "." + cents
+}
+
+// Rate writes a price with four decimals, such as "1.0610". It never rounds up.
+func (a Amount) Rate() string {
+	whole, rest := cut(a.value, 4)
+	return group(whole) + "." + rest
 }
 
 // Brief writes the amount in few digits, such as "37.2 million". It never rounds up.
@@ -135,6 +142,20 @@ func (h ByHand) check() error {
 	return nil
 }
 
+// Holding is an amount of another token that a linked wallet holds, or owes.
+type Holding struct {
+	Token  Token  `json:"token"`
+	Amount Amount `json:"amount"`
+	Price  *Price `json:"price"` // nil when no fresh price is published
+}
+
+// Price is a published price of one token, and what a holding comes to at it, in the vault's own asset.
+type Price struct {
+	USD   Amount    `json:"usd"`
+	At    time.Time `json:"at"`
+	Worth Amount    `json:"worth"`
+}
+
 // Report is what the checker found out about one vault.
 type Report struct {
 	Ledger      uint32    `json:"ledger"`
@@ -160,15 +181,12 @@ type Report struct {
 		Contract string `json:"contract"`
 		Amount   Amount `json:"amount"`
 	} `json:"places"`
-	AlsoSeen []struct {
-		Token  Token  `json:"token"`
-		Amount Amount `json:"amount"`
-	} `json:"also_seen"`
-	AlsoOwed []struct {
-		Token  Token  `json:"token"`
-		Amount Amount `json:"amount"`
-	} `json:"also_owed"`
-	Loans *struct {
+	AlsoSeen []Holding `json:"also_seen"`
+	AlsoOwed []Holding `json:"also_owed"`
+	// OtherWorth is what the priced holdings come to, less priced debts. It is no part of what was seen.
+	OtherWorth *Amount `json:"other_worth"`
+	PriceError string  `json:"price_error"`
+	Loans      *struct {
 		Owing       int    `json:"pools_owing"`
 		Owed        Amount `json:"owed"`
 		PastEnd     int    `json:"pools_past_end"`
@@ -176,6 +194,11 @@ type Report struct {
 		Repaid      Amount `json:"repaid"`
 	} `json:"loans"`
 	ByHand *ByHand `json:"by_hand"`
+}
+
+// Priced says whether any of the other tokens seen has a price.
+func (r Report) Priced() bool {
+	return slices.ContainsFunc(r.AlsoSeen, func(h Holding) bool { return h.Price != nil })
 }
 
 // Bound says which way the tokens with no price would move the share that is seen: tokens seen in the wallets would
@@ -255,6 +278,17 @@ func (r Report) complete() error {
 	}
 	for _, token := range r.AlsoOwed {
 		amounts["borrowed token "+token.Token.Symbol] = token.Amount
+	}
+	for _, h := range slices.Concat(r.AlsoSeen, r.AlsoOwed) {
+		if p := h.Price; p != nil {
+			amounts["price of "+h.Token.Symbol], amounts["worth of "+h.Token.Symbol] = p.USD, p.Worth
+			if p.At.IsZero() {
+				return fmt.Errorf("the price of %s has no time", h.Token.Symbol)
+			}
+		}
+	}
+	if r.OtherWorth != nil {
+		amounts["other_worth"] = *r.OtherWorth
 	}
 	if l := r.Loans; l != nil {
 		amounts["owed"], amounts["past_end_owed"], amounts["repaid"] = l.Owed, l.PastEndOwed, l.Repaid

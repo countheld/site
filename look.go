@@ -29,6 +29,9 @@ func needsLooking(data string) error {
 			if result.Report.CodeChanged {
 				found = append(found, id+": its code changed since its registry entry was written")
 			}
+			if result.Report.PriceError != "" {
+				found = append(found, id+": "+result.Report.PriceError)
+			}
 			for _, a := range result.Report.Unlisted {
 				found = append(found, fmt.Sprintf("%s: token %s arrived at %s and its registry entry does not name it", id, a.Token, a.Wallet))
 			}

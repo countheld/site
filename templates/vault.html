@@ -12,7 +12,7 @@
 {{if .CodeChanged}}<p><b>This vault's code has changed since we wrote about it.</b> This check may now miss something, and what is said below about where the total comes from may no longer be true.</p>
 {{end}}{{if .Claimed.Zero}}<p class="big">The vault says it holds nothing.</p>
 {{else}}<p class="big"><b>{{.Bound}}{{percent .}}</b> of the money can be seen</p>
-{{if and .AlsoSeen (not .NotShown.Zero)}}<p>This figure leaves out other tokens in the linked wallets. They are <a href="#other-tokens">listed below</a>, with no price.</p>
+{{if and .AlsoSeen (not .NotShown.Zero)}}<p>This figure leaves out other tokens in the linked wallets.{{with .OtherWorth}} At published prices, those that have one come to about <b>{{.Brief}} {{$asset}}</b>.{{end}}{{if .PriceError}} Their prices could not be read this time.{{end}} They are <a href="#other-tokens">listed below</a>{{if not (or .Priced .PriceError)}}, with no price{{end}}.</p>
 {{end}}<div class="tape tall" aria-hidden="true">{{range $page.Tape}}<i class="{{.Class}}" style="width:{{.Width}}%"></i>{{end}}</div>{{end}}
 <table>
 <tr class="total"><th scope="row">The vault says it has</th><td>{{.Claimed.Full}} {{$asset}}</td></tr>
@@ -23,13 +23,16 @@
 {{if not .NotShown.Zero}}<p class="note">"Not shown" does not mean the money is gone. It means this check cannot see where it is.</p>{{end}}
 </section>
 {{with $v.SentOn}}<section><h2>Where the linked wallet sent money</h2>
-<p>From public records, as they stood on {{written .Read}}. This is not part of the count above: sending money somewhere does not show that it is there now. Tokens that came to the wallet are not counted either, as we do not guess what they are worth; they are listed further down. Money moved into the vault itself or into lending pools is left out. A vault may invest through other accounts and networks, so this is not by itself a sign of anything wrong.</p>
+<p>From public records, as they stood on {{written .Read}}. This is not part of the count above: sending money somewhere does not show that it is there now. Tokens that came to the wallet are not counted either; they are listed further down. Money moved into the vault itself or into lending pools is left out. A vault may invest through other accounts and networks, so this is not by itself a sign of anything wrong.</p>
 <ul class="links">{{range .Lines}}<li><a href="{{.Link}}">{{.Shows}}</a></li>{{end}}</ul></section>{{end}}
 {{if .AlsoSeen}}<section id="other-tokens"><h2>Other tokens in the same wallets</h2>
-<p>These are in the wallets, or put into Blend pools by them, and may be part of the money too. Any token can call itself anything, so each name links to the token itself. We do not guess what they are worth, so they are not counted above.</p>
-<table class="tokens">{{range .AlsoSeen}}<tr><th scope="row"><a href="{{explorer .Token.Contract}}">{{.Token.Symbol}}</a>{{with index $.Listed .Token.Contract}}: shares of <a href="../{{.ID}}/">{{.Name}}</a>, a vault on this list{{end}}</th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}
+<p>These are in the wallets, or put into Blend pools by them, and may be part of the money too. Any token can call itself anything, so each name links to the token itself. They are not counted above.</p>
+{{if .Priced}}<p>Where <a href="{{priceSource}}">RedStone's price contract</a> had a price no more than a day old, it is given. That is what a fund or issuer says its token is worth, not what it would sell for.{{with .OtherWorth}} The priced ones come to <b>{{.Full}} {{$asset}}</b>.{{end}}</p>
+{{else if .PriceError}}<p>Their prices could not be read this time.</p>
+{{else}}<p>No price for them is published where we look, so we do not guess what they are worth.</p>
+{{end}}<table class="tokens">{{range .AlsoSeen}}<tr><th scope="row"><a href="{{explorer .Token.Contract}}">{{.Token.Symbol}}</a>{{with index $.Listed .Token.Contract}}: shares of <a href="../{{.ID}}/">{{.Name}}</a>, a vault on this list{{end}}</th><td>{{.Amount.Full}}<br><small>{{with .Price}}{{.Worth.Full}} {{$asset}} at ${{.USD.Rate}}, {{day .At}}{{else}}no price{{end}}</small></td></tr>{{end}}</table></section>{{end}}
 {{if .AlsoOwed}}<section><h2>Other tokens those wallets have borrowed</h2>
-<p>This is owed back to Blend lending pools. We do not guess what it is worth, so it is not taken off above.</p>
+<p>This is owed back to Blend lending pools. It is not taken off above.</p>
 <table class="tokens">{{range .AlsoOwed}}<tr><th scope="row"><a href="{{explorer .Token.Contract}}">{{.Token.Symbol}}</a></th><td>{{.Amount.Full}}</td></tr>{{end}}</table></section>{{end}}
 {{with .Loans}}<section><h2>The money is lent out</h2>
 <p>This is what the lending contracts themselves say. They do not show whether a borrower has paid some other way.</p>
