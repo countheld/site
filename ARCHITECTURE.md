@@ -24,6 +24,7 @@ The checker is used at the version written in `go.mod`, and so is the [registry]
 | `data.go` | reads the checker's file, and refuses one with anything left out |
 | `history.go` | keeps each vault's days, and refuses a damaged file |
 | `page.go` | joins the registry with the results and writes the pages |
+| `powers.go` | who can change each vault, in the page's words |
 | `look.go` | names the vaults a person should look at |
 | `templates/`, `static/` | the words and the looks |
 

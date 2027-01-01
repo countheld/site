@@ -317,6 +317,36 @@ func TestPagesSayWhenTheCodeChanged(t *testing.T) {
 	}
 }
 
+func TestPagesSayWhoCanChangeAVault(t *testing.T) {
+	powers := `"powers":[{"can":"stop_withdrawals","by":{"address":"` + anAccount + `","signatures":2,"keys":3},"approved":"0"},
+		{"can":"send_out","note":"Nothing sends it.","source":"https://example.com/roles"},
+		{"can":"replace_code","by":{"address":"` + anAccount + `","signatures":1,"keys":1,"through":"` + aContract + `"}}],
+		"powers_cover":"This is about one contract.","withdrawals_stopped":true,`
+	for name, tt := range map[string]struct {
+		raw            string
+		onList, onPage []string
+	}{
+		"read": {with(powers), []string{"Withdrawals are stopped"}, []string{"Withdrawals are stopped", "Stop withdrawals", "2 signatures, of 3 keys",
+			"Approved to pay out now: 0.00 USDC", "Send the money out", "<td>Nobody</td>", "https://example.com/roles", "Replace the code",
+			"public/account/" + anAccount, "through <a href", "public/contract/" + aContract, "This is about one contract.", "change everything else"}},
+		"code not read": {file("100", "50", "0", "0", "50"), nil, []string{"powers we have not read"}},
+	} {
+		dir := t.TempDir()
+		page := vaultPage{Vault: registry.Vault{ID: "a", Name: "A", Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: one(t, tt.raw)}
+		if err := build(dir, []vaultPage{page}, nil); err != nil {
+			t.Fatal(err)
+		}
+		for path, wants := range map[string][]string{"index.html": tt.onList, "vault/a/index.html": tt.onPage} {
+			got := contents(t, dir, path)
+			for _, want := range wants {
+				if !strings.Contains(got, want) {
+					t.Errorf("%s: %s does not have %q", name, path, want)
+				}
+			}
+		}
+	}
+}
+
 // TestLinksInsideTheSite follows every link that stays on the site.
 func TestLinksInsideTheSite(t *testing.T) {
 	dir := t.TempDir()

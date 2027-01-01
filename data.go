@@ -194,6 +194,11 @@ type Report struct {
 		Repaid      Amount `json:"repaid"`
 	} `json:"loans"`
 	ByHand *ByHand `json:"by_hand"`
+	// Powers are what can be done to the money without asking depositors. It is empty when the vault runs code whose
+	// powers the checker has not read.
+	Powers      []Power `json:"powers"`
+	PowersCover string  `json:"powers_cover"` // what Powers leaves out
+	Stopped     bool    `json:"withdrawals_stopped"`
 }
 
 // Priced says whether any of the other tokens seen has a price.
@@ -292,6 +297,11 @@ func (r Report) complete() error {
 	}
 	if l := r.Loans; l != nil {
 		amounts["owed"], amounts["past_end_owed"], amounts["repaid"] = l.Owed, l.PastEndOwed, l.Repaid
+	}
+	for _, p := range r.Powers {
+		if err := p.check(); err != nil {
+			return err
+		}
 	}
 	if h := r.ByHand; h != nil {
 		amounts["the operator's number"] = h.Amount

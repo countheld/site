@@ -3,14 +3,14 @@
 {{define "main"}}
 <section class="top">
 <h1>Is the money in the vault?</h1>
-<p>A vault takes people's money and invests it. Here is what each Stellar vault says it has, and how much of that anyone can see.</p>
+<p>A vault takes people's money and invests it. Here is what each Stellar vault says it has, how much of that anyone can see, and who can stop, move or change it.</p>
 <p class="key"><span class="swatch seen"></span> Can be seen <span class="swatch"></span> Not shown</p>
 </section>
 <ul class="vaults">
 {{range .Vaults}}<li><a href="vault/{{.Vault.ID}}/">
 <h2>{{.Vault.Name}}</h2><p class="by">{{.Vault.Manager}}</p>
 {{with .Report}}<p class="claim">Says it has <b>{{.Claimed.Brief}} {{.Asset.Symbol}}</b></p>
-{{if .CodeChanged}}<p class="seen-line">The vault's code has changed, so this check may be out of date</p>{{end}}{{if .Archived}}<p class="seen-line">The vault's contract is archived: nothing has used it since its storage rent ran out</p>{{end}}
+{{if .Stopped}}<p class="seen-line"><b>Withdrawals are stopped:</b> the vault is paused</p>{{end}}{{if .CodeChanged}}<p class="seen-line">The vault's code has changed, so this check may be out of date</p>{{end}}{{if .Archived}}<p class="seen-line">The vault's contract is archived: nothing has used it since its storage rent ran out</p>{{end}}
 {{if not .Claimed.Zero}}<div class="tape" aria-hidden="true"><i class="seen" style="width:{{.Seen}}%"></i></div>
 <p class="seen-line"><b>{{.Bound}}{{percent .}}</b> can be seen{{if .Loans}}. The money is lent out{{end}}{{if .AlsoSeen}}. Other tokens were seen too, not counted in this{{end}}{{if .AlsoOwed}}. The linked wallets have borrowed other tokens{{end}}</p>{{end}}
 {{else}}<p class="claim">Could not be read this time</p>{{end}}
@@ -22,6 +22,7 @@
 <div><dt>We read what the vault says</dt><dd>Every vault has a contract on Stellar that reports a total. Some contracts work it out. In others, a person can set part of it, and the vault's page says how much.</dd></div>
 <div><dt>We look for the money</dt><dd>We count what is in the vault's own contract, in wallets that the contract names, and in other contracts that confirm they hold it. A wallet counts when the contract names it, which does not prove who controls it. What those wallets have put into three Blend lending pools is counted, and what they owe them is taken off.</dd></div>
 <div><dt>We show the difference</dt><dd>The rest is "not shown". It may be invested somewhere this check cannot see, like a bank or another network. It does not mean the money is gone.</dd></div>
+<div><dt>We show who can change it</dt><dd>Some contracts let a person stop withdrawals, send the money out, type in the total or replace the code. Each vault's page says which, and how many signatures it takes.</dd></div>
 </dl>
 <p>Before you put money in a vault with a large part not shown, ask its manager where that part is.</p>
 <p>Any Stellar vault that takes money from the public and reports a total can be listed. <a href="https://github.com/countheld/registry">Add one</a>, or <a href="https://github.com/countheld/checker">run the check yourself</a>. It is free and needs no wallet.</p>

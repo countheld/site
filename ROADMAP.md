@@ -24,3 +24,4 @@
 - [x] 1.20 Failing the daily run when an unlisted token arrives in a linked wallet (31 Dec 2026)
 - [x] 1.21 Saying beside the percentage that other tokens are left out of it (31 Dec 2026)
 - [x] 1.22 Showing published prices of other tokens beside the percentage, not in it (31 Dec 2026)
+- [x] 1.23 Showing on each vault's page who can stop, move or change the money (1 Jan 2027)

@@ -21,7 +21,19 @@
 {{end}}<tr class="total"><th scope="row"><span class="swatch"></span>Not shown{{if eq .Bound "At least "}}, at most{{else if eq .Bound "At most "}}, at least{{end}}</th><td>{{.NotShown.Full}}</td></tr>
 </table>
 {{if not .NotShown.Zero}}<p class="note">"Not shown" does not mean the money is gone. It means this check cannot see where it is.</p>{{end}}
+{{if .Stopped}}<p><b>Withdrawals are stopped:</b> the vault is paused.</p>{{end}}
+<p><a href="#who">Who can stop, move or change this money</a></p>
 </section>
+<section id="who"><h2>Who can change it</h2>
+{{if .Powers}}<p>What can be done to the money without asking the people who put it in, and whose signature the network asks for.</p>
+<table class="powers">{{range .Powers}}
+<tr><th scope="row">{{.Name}}{{with .Note}}<br><small>{{.}}</small>{{end}}{{with .Source}}<br><small><a href="{{.}}">Where this comes from</a></small>{{end}}</th><td>{{with .By}}{{.Count}}<br><small><a href="{{explorer .Address}}">{{short .Address}}</a>{{with .Through}}, through <a href="{{explorer .}}">{{short .}}</a>{{end}}</small>{{else}}Nobody{{end}}{{with .Approved}}<br><small>Approved to pay out now: {{.Full}} {{$asset}}</small>{{end}}</td></tr>{{end}}
+</table>
+{{with .PowersCover}}<p>{{.}}</p>
+{{end}}{{if .Replaceable}}<p class="note">Whoever can replace the code can change everything else about the vault.</p>
+{{end}}<p class="note">Having a power is not a sign that anyone has used it or will. One signature may stand for several people, such as a custodian, which the network cannot show.</p>
+{{else}}<p>This vault runs code whose powers we have not read, so we cannot say who can do what.</p>
+{{end}}</section>
 {{with $v.SentOn}}<section><h2>Where the linked wallet sent money</h2>
 <p>From public records, as they stood on {{written .Read}}. This is not part of the count above: sending money somewhere does not show that it is there now. Tokens that came to the wallet are not counted either; they are listed further down. Money moved into the vault itself or into lending pools is left out. A vault may invest through other accounts and networks, so this is not by itself a sign of anything wrong.</p>
 <ul class="links">{{range .Lines}}<li><a href="{{.Link}}">{{.Shows}}</a></li>{{end}}</ul></section>{{end}}
