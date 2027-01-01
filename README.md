@@ -9,7 +9,8 @@
 
 **Built for Stellar.** **[See the live page](https://countheld.github.io/site/)** · **Documentation:** [See it on your computer](#see-it-on-your-computer) · [How the page stays fair](#how-the-page-stays-fair) · [Limits](#what-the-page-cannot-tell-you) · [How it works](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-The web page that shows what each Stellar vault says it has, and how much of that anyone can see.
+The web page that shows what each Stellar vault says it has, how much of that anyone can see, and who can stop, move or
+change it.
 
 The numbers come from the [checker](https://github.com/countheld/checker). The list of vaults comes from the
 [registry](https://github.com/countheld/registry). This repository only turns them into pages.
