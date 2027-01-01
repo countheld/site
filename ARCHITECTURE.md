@@ -9,7 +9,8 @@ checker -json          reads every vault on Stellar mainnet      -> latest.json
 curl history.json      the days published last time              -> previous.json
 go run . -history ...  builds the pages and adds today           -> public/
 GitHub Pages           puts public/ online
-go run . -check        fails the run when someone should look
+go run . -check        fails the run when someone should look, comparing who can change each vault
+                       with the data.json published last time
 ```
 
 `.github/workflows/publish.yml` does this every day and on every change to `main`. There is no database and no server.
@@ -25,6 +26,7 @@ The checker is used at the version written in `go.mod`, and so is the [registry]
 | `history.go` | keeps each vault's days, and refuses a damaged file |
 | `page.go` | joins the registry with the results and writes the pages |
 | `powers.go` | who can change each vault, in the page's words |
+| `watch.go` | whether who can change a vault differs from the last reading |
 | `look.go` | names the vaults a person should look at |
 | `templates/`, `static/` | the words and the looks |
 

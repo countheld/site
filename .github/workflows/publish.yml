@@ -42,9 +42,12 @@ jobs:
         # There is no database. The history is the file published last time. If it cannot be fetched, the run stops
         # and the page stays as it was, so no day is lost. A copy of the site published somewhere new has no file yet:
         # take "-history previous.json" out for its first run.
+        # The last data.json is kept too, to tell whether who can change a vault is still the same.
         env:
-          URL: ${{ steps.pages.outputs.base_url }}/history.json
-        run: curl -fsS --retry 3 -o previous.json "$URL?run=$GITHUB_RUN_ID"
+          SITE: ${{ steps.pages.outputs.base_url }}
+        run: |
+          curl -fsS --retry 3 -o previous.json "$SITE/history.json?run=$GITHUB_RUN_ID"
+          curl -fsS --retry 3 -o before.json "$SITE/data.json?run=$GITHUB_RUN_ID"
       - run: go run . -history previous.json
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
@@ -61,4 +64,4 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - name: Fail when a vault needs someone to look
         # The page is already published. A failed run sends the maintainer a notice.
-        run: go run . -check
+        run: go run . -check -before before.json

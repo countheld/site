@@ -9,9 +9,10 @@ import (
 	"strings"
 )
 
-// needsLooking is an error that names the vaults a person should look at: those that could not be read, and those that
-// no longer run the code their registry entry was written against. It is nil when there are none.
-func needsLooking(data string) error {
+// needsLooking is an error that names the vaults a person should look at: those that could not be read, those that
+// no longer run the code their registry entry was written against, and those where who can change the money is not
+// what the file published last time said. It is nil when there are none. before may be empty.
+func needsLooking(data, before string) error {
 	raw, err := os.ReadFile(data)
 	if err != nil {
 		return err
@@ -19,6 +20,16 @@ func needsLooking(data string) error {
 	results, err := readResults(bytes.NewReader(raw))
 	if err != nil {
 		return err
+	}
+	last := map[string]control{}
+	if before != "" {
+		old, err := os.ReadFile(before)
+		if err != nil {
+			return err
+		}
+		if last, err = earlier(old); err != nil {
+			return err
+		}
 	}
 	var found []string
 	for _, id := range slices.Sorted(maps.Keys(results)) {
@@ -29,6 +40,7 @@ func needsLooking(data string) error {
 			if result.Report.CodeChanged {
 				found = append(found, id+": its code changed since its registry entry was written")
 			}
+			found = append(found, changes(id, last[id], control{result.Report.Powers, result.Report.Stopped})...)
 			if result.Report.PriceError != "" {
 				found = append(found, id+": "+result.Report.PriceError)
 			}
