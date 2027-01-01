@@ -6,9 +6,9 @@ import (
 )
 
 const (
-	anAccount  = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF"
-	aContract  = "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM"
-	onePower   = `"powers":[{"can":"replace_code","by":{"address":"` + anAccount + `","signatures":1,"keys":1}}],`
+	anAccount = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF"
+	aContract = "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM"
+	onePower  = `"powers":[{"can":"replace_code","by":{"address":"` + anAccount + `","signatures":1,"keys":1}}],`
 )
 
 // with is a checker's file for one vault, with more said about it.
