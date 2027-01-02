@@ -355,7 +355,7 @@ func TestLinksInsideTheSite(t *testing.T) {
 		t.Fatal(err)
 	}
 	link := regexp.MustCompile(`(?:href|src)="([^"]*)"`)
-	for _, from := range []string{"index.html", "vault/a/index.html"} {
+	for _, from := range []string{"index.html", "guide/index.html", "vault/a/index.html"} {
 		for _, m := range link.FindAllStringSubmatch(contents(t, dir, from), -1) {
 			to, _, _ := strings.Cut(m[1], "#")
 			if strings.HasPrefix(to, "https://") || to == "data.json" || strings.HasSuffix(to, "/data.json") {
@@ -371,7 +371,7 @@ func TestLinksInsideTheSite(t *testing.T) {
 
 // TestNothingComesFromOtherSites keeps visitors from being tracked.
 func TestNothingComesFromOtherSites(t *testing.T) {
-	for _, name := range []string{"templates/frame.html", "templates/index.html", "templates/vault.html", "static/style.css"} {
+	for _, name := range []string{"templates/frame.html", "templates/index.html", "templates/vault.html", "templates/guide.html", "static/style.css"} {
 		raw, err := files.ReadFile(name)
 		if err != nil {
 			t.Fatal(err)
@@ -386,7 +386,7 @@ func TestNothingComesFromOtherSites(t *testing.T) {
 
 func TestWordsThatAccuse(t *testing.T) {
 	accusing := regexp.MustCompile(`(?i)\b(fraud|fake|scam|missing|stolen|suspicious|ponzi)\b`)
-	for _, name := range []string{"templates/frame.html", "templates/index.html", "templates/vault.html"} {
+	for _, name := range []string{"templates/frame.html", "templates/index.html", "templates/vault.html", "templates/guide.html"} {
 		raw, _ := files.ReadFile(name)
 		if word := accusing.Find(raw); word != nil {
 			t.Errorf("%s says %q", name, word)

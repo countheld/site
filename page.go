@@ -118,6 +118,9 @@ func build(dir string, pages []vaultPage, history History) error {
 	if err := write(dir, "index.html", "index.html", map[string]any{"Root": "", "Vaults": pages, "Read": lastRead(pages)}); err != nil {
 		return err
 	}
+	if err := write(dir, "guide/index.html", "guide.html", map[string]any{"Root": "../", "Read": lastRead(pages)}); err != nil {
+		return err
+	}
 	// A vault's shares are a token at the vault's own address.
 	listed := map[string]*registry.Vault{}
 	for _, page := range pages {

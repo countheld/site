@@ -29,3 +29,4 @@
 - [x] 1.25 Showing who can change a vault's fee (2 Jan 2027)
 - [x] 1.26 Five more DeFindex vaults, and what their rows leave out (2 Jan 2027)
 - [x] 1.27 Who can change a vault, laid out to be read on a phone (2 Jan 2027)
+- [x] 1.28 A plain guide to the words on a vault's page, linked from each one (2 Jan 2027)

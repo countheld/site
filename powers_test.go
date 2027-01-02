@@ -33,6 +33,20 @@ func TestPowersThatCannotBeShownAreRefused(t *testing.T) {
 	}
 }
 
+// The guide explains each power by the name the vault pages give it, so one added or renamed has to be explained.
+func TestTheGuideExplainsEveryPower(t *testing.T) {
+	dir := t.TempDir()
+	if err := build(dir, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	guide := contents(t, dir, "guide/index.html")
+	for _, name := range powerNames {
+		if !strings.Contains(guide, "<dt>"+name+"</dt>") {
+			t.Errorf("the guide does not explain %q", name)
+		}
+	}
+}
+
 func TestHowManySignaturesInWords(t *testing.T) {
 	for want, s := range map[string]Signer{
 		"1 signature, the account's only key":      {Address: anAccount, Signatures: 1, Keys: 1},

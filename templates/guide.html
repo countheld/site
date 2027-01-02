@@ -1,0 +1,51 @@
+{{define "title"}}How to read a vault page - Countheld{{end}}
+{{define "about"}}What the words on a Countheld vault page mean: not shown, who can change it, and how many signatures it takes.{{end}}
+{{define "main"}}
+<section class="top">
+<h1>How to read a vault page</h1>
+<p>For anyone who has money in a Stellar vault, or is thinking about it. You need no account and no wallet.</p>
+</section>
+<section>
+<h2>The total</h2>
+<p><b>The vault says it has</b> is the number the vault's own contract gives. Some contracts work it out from what they hold. In others, a person types in all or part of it. The page says which.</p>
+</section>
+<section>
+<h2>Can be seen, and not shown</h2>
+<p>We look for the money in three places: the vault's own contract, wallets that the contract names, and other contracts, such as a lending pool, whose own books say they hold it.</p>
+<p><b>Not shown</b> is the rest. It may be in a bank, on another network, or in a kind of contract we cannot read yet. It does not mean the money is gone. It means you would be taking someone's word for where it is.</p>
+</section>
+<section>
+<h2>Who can change it</h2>
+<p>These are things that can be done without asking the people who put money in. A vault's page lists the ones that apply to it.</p>
+<dl>
+<div><dt>Stop withdrawals</dt><dd>Someone can pause the vault, or hold back what it pays out. While they do, you may not be able to take your money out.</dd></div>
+<div><dt>Send the money out</dt><dd>Someone can move the vault's money to another wallet or contract.</dd></div>
+<div><dt>Set the total it reports</dt><dd>Someone types in all or part of the number. That much is as good as their word.</dd></div>
+<div><dt>Choose who sets the total</dt><dd>Someone can give that job to another account.</dd></div>
+<div><dt>Choose which pools count</dt><dd>Someone decides which contracts the total is added up from.</dd></div>
+<div><dt>Change the fee on earnings</dt><dd>The share the vault keeps of what it earns can be raised or lowered. It is not a share of what you put in.</dd></div>
+<div><dt>Move money between strategies</dt><dd>A strategy is a contract the vault hands money to so that it earns. Someone can move money from one to another.</dd></div>
+<div><dt>Replace the code</dt><dd>The rules themselves can be swapped. Whoever can do this can change everything else.</dd></div>
+</dl>
+</section>
+<section>
+<h2>What the signatures mean</h2>
+<p>An account on Stellar can have several keys, and can ask for more than one of them to agree. The network shows how many. It does not show who holds them.</p>
+<dl>
+<div><dt>1 signature, the account's only key</dt><dd>One key is enough. Whoever holds it can do this alone, and so can anyone who takes it from them. If it is lost, nobody can.</dd></div>
+<div><dt>2 signatures, of 3 keys</dt><dd>Any two of the three have to sign together. One key in the wrong hands is not enough, and one lost key does not stop the other two. One person could still hold all three.</dd></div>
+<div><dt>Through another contract</dt><dd>The account does not act on the vault directly. It signs for a contract, which acts on the vault.</dd></div>
+<div><dt>Nobody</dt><dd>No account can do this. Where we are taking the maker's word for it, the page says so.</dd></div>
+</dl>
+<p>Having a power is not a sign that anyone has used it or will. Where a vault runs code we have not read, the page says that we cannot say who can do what.</p>
+</section>
+<section>
+<h2>Questions worth asking the manager</h2>
+<ul>
+<li>Where is the part that is not shown, and how can I check it?</li>
+<li>Who holds the keys that can stop, move or change the money, and how are they kept?</li>
+<li>If withdrawals are stopped, what happens to my money?</li>
+</ul>
+<p>Countheld does not tell you whether to put money in. <a href="../">See the vaults</a>.</p>
+</section>
+{{end}}

@@ -7,7 +7,7 @@
 ![Status](https://img.shields.io/badge/status-early%2C%20not%20audited-orange)
 [![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
-**Built for Stellar.** **[See the live page](https://countheld.github.io/site/)** · **Documentation:** [See it on your computer](#see-it-on-your-computer) · [How the page stays fair](#how-the-page-stays-fair) · [Limits](#what-the-page-cannot-tell-you) · [How it works](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
+**Built for Stellar.** **[See the live page](https://countheld.github.io/site/)** · **[How to read a vault page](https://countheld.github.io/site/guide/)** · **Documentation:** [See it on your computer](#see-it-on-your-computer) · [How the page stays fair](#how-the-page-stays-fair) · [Limits](#what-the-page-cannot-tell-you) · [How it works](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 The web page that shows what each Stellar vault says it has, how much of that anyone can see, and who can stop, move or
 change it.
@@ -27,7 +27,7 @@ The numbers come from the [checker](https://github.com/countheld/checker). The l
 You need [Go](https://go.dev/dl/).
 
 ```sh
-go tool checker -json -out latest.json   # reads every vault, takes about a minute
+go tool checker -json -out latest.json   # reads every vault, takes a few minutes
 go run .                              # writes the site to public/
 ```
 

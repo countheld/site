@@ -25,7 +25,7 @@
 <p><a href="#who">Who can stop, move or change this money</a></p>
 </section>
 <section id="who"><h2>Who can change it</h2>
-{{if .Powers}}<p>What can be done to the money without asking the people who put it in, and whose signature the network asks for.</p>
+{{if .Powers}}<p>What can be done to the money without asking the people who put it in, and whose signature the network asks for. <a href="{{$.Root}}guide/">What these words mean</a></p>
 <table class="powers">{{range .Powers}}
 <tr><th scope="row">{{.Name}}{{with .Note}}<br><small>{{.}}</small>{{end}}{{with .Source}}<br><small><a href="{{.}}">Where this comes from</a></small>{{end}}</th><td>{{with .By}}{{.Count}}<br><small><a href="{{explorer .Address}}">{{short .Address}}</a>{{with .Through}}, through <a href="{{explorer .}}">{{short .}}</a>{{end}}</small>{{else}}Nobody{{end}}{{with .Approved}}<br><small>Approved to pay out now: {{.Full}} {{$asset}}</small>{{end}}</td></tr>{{end}}
 </table>
