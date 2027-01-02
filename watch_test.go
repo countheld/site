@@ -34,6 +34,16 @@ func TestAChangeInWhoCanIsSaid(t *testing.T) {
 			t.Errorf("%s: got %q", name, got)
 		}
 	}
+	// A newer checker can read more kinds of power than the last one did.
+	more := strings.Replace(onePower, `}}],`, `}},{"can":"change_fee","by":{"address":"`+another+`","signatures":1,"keys":1}}],`, 1)
+	if got := look(onePower, more); got != "" {
+		t.Errorf("a kind not read before: got %q", got)
+	}
+	// A second account with a power that was listed is a change.
+	second := strings.Replace(onePower, `}}],`, `}},{"can":"replace_code","by":{"address":"`+another+`","signatures":1,"keys":1}}],`, 1)
+	if got := look(onePower, second); !strings.Contains(got, another) {
+		t.Errorf("a second holder: got %q", got)
+	}
 	if got := look(onePower, `"powers":[{"can":"send_out"}],`); !strings.Contains(got, "no longer listed") {
 		t.Errorf("a power that went: got %q", got)
 	}

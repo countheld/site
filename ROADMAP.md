@@ -26,3 +26,4 @@
 - [x] 1.22 Showing published prices of other tokens beside the percentage, not in it (31 Dec 2026)
 - [x] 1.23 Showing on each vault's page who can stop, move or change the money (1 Jan 2027)
 - [x] 1.24 Failing the daily run when who can change a vault is not what the last reading said (1 Jan 2027)
+- [x] 1.25 Showing who can change a vault's fee (2 Jan 2027)

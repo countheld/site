@@ -48,8 +48,15 @@ func earlier(raw []byte) (map[string]control, error) {
 	return found, nil
 }
 
+// listed says whether the lines speak of the same kind of power as line does.
+func listed(lines []string, line string) bool {
+	kind, _, _ := strings.Cut(line, ":")
+	return slices.ContainsFunc(lines, func(l string) bool { return strings.HasPrefix(l, kind+":") })
+}
+
 // changes says how who can change a vault differs from the last reading. Where either reading does not say, there is
-// nothing to compare.
+// nothing to compare. A kind of power the last reading did not list is one the checker has since learned to read, and
+// is not a change.
 func changes(id string, before, now control) []string {
 	if len(before.Powers) == 0 || len(now.Powers) == 0 {
 		return nil
@@ -64,13 +71,12 @@ func changes(id string, before, now control) []string {
 	}
 	was, is := before.holders(), now.holders()
 	for _, line := range is {
-		if !slices.Contains(was, line) {
+		if listed(was, line) && !slices.Contains(was, line) {
 			found = append(found, id+": who can change it is not what it was. Now "+line)
 		}
 	}
 	for _, line := range was {
-		name, _, _ := strings.Cut(line, ":")
-		if !slices.ContainsFunc(is, func(l string) bool { return strings.HasPrefix(l, name+":") }) {
+		if !listed(is, line) {
 			found = append(found, id+": no longer listed, "+line)
 		}
 	}

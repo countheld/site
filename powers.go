@@ -16,6 +16,7 @@ var powerNames = map[string]string{
 	"move_between_strategies": "Move money between strategies",
 	"choose_total_setter":     "Choose who sets the total",
 	"choose_pools":            "Choose which pools count",
+	"change_fee":              "Change the fee on earnings",
 }
 
 // Power is one thing that can be done to a vault's money without asking depositors, and who can do it.
