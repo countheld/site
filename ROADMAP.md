@@ -28,3 +28,4 @@
 - [x] 1.24 Failing the daily run when who can change a vault is not what the last reading said (1 Jan 2027)
 - [x] 1.25 Showing who can change a vault's fee (2 Jan 2027)
 - [x] 1.26 Five more DeFindex vaults, and what their rows leave out (2 Jan 2027)
+- [x] 1.27 Who can change a vault, laid out to be read on a phone (2 Jan 2027)

@@ -34,4 +34,4 @@ thead th{color:var(--soft);vertical-align:bottom}thead th+th{text-align:right;pa
 .note{color:var(--soft)}.links{padding:0;margin:0;list-style:none}.links li{padding-block:7px;overflow-wrap:anywhere}
 .back{margin-bottom:18px}
 footer{border-top:1px solid var(--line);padding-block:26px 40px;color:var(--soft);font-size:15px}footer a{margin-right:20px}
-@media(max-width:640px){.vaults a{display:block}.vaults .claim{margin-top:10px}.swatch{width:18px}}
+@media(max-width:640px){.vaults a{display:block}.vaults .claim{margin-top:10px}.swatch{width:18px}.powers tr{display:block;padding-block:12px;border-bottom:1px solid var(--line)}.powers th,.powers td{display:block;width:auto;padding:0;border:0;text-align:left}.powers td{margin-top:6px;font-weight:700}.powers td small{font-weight:400}}
