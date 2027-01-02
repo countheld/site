@@ -73,6 +73,8 @@ The page is a record of the last time it was read, not a live view. It is read a
   shown beside them with its day, as someone else's figure for what they are worth.
 - A vault that says it holds nothing gets no percentage.
 - A vault that could not be read says so. It never shows a zero instead.
+- Money a vault says is in a strategy this check cannot read is part of "not shown", and its page says that it was never
+  looked for.
 - A vault that no longer runs the code we wrote about says so on both pages.
 - When either of those happens, the daily run is marked failed after publishing, so someone looks. So it is when a
   token the list does not name arrives in a linked wallet, or when who can change a vault is not what the last reading

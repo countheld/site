@@ -181,6 +181,12 @@ type Report struct {
 		Contract string `json:"contract"`
 		Amount   Amount `json:"amount"`
 	} `json:"places"`
+	// NotFollowed is what the vault says is with contracts whose books the check cannot read. It is part of NotShown,
+	// and was never looked for.
+	NotFollowed []struct {
+		Contract string `json:"contract"`
+		Amount   Amount `json:"amount"`
+	} `json:"not_followed"`
 	AlsoSeen []Holding `json:"also_seen"`
 	AlsoOwed []Holding `json:"also_owed"`
 	// OtherWorth is what the priced holdings come to, less priced debts. It is no part of what was seen.
@@ -277,6 +283,9 @@ func (r Report) complete() error {
 	}
 	for _, place := range r.Places {
 		amounts["place "+place.Contract] = place.Amount
+	}
+	for _, n := range r.NotFollowed {
+		amounts["unchecked "+n.Contract] = n.Amount
 	}
 	for _, token := range r.AlsoSeen {
 		amounts["token "+token.Token.Symbol] = token.Amount

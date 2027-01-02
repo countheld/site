@@ -23,6 +23,8 @@
 </table>
 {{if .Places}}<p class="note">The money in lending pools is lent on to borrowers. What is seen is each pool's record of what it owes, and it can be taken out only while the pool has enough that is not borrowed.</p>{{end}}
 {{if not .NotShown.Zero}}<p class="note">"Not shown" does not mean the money is gone. It means this check cannot see where it is.</p>{{end}}
+{{range .NotFollowed}}<p class="note">Part of what is not shown was never looked for: the vault says <b>{{.Amount.Full}} {{$asset}}</b> is with <a href="{{explorer .Contract}}">a contract</a> whose books this check cannot read. That is neither confirmed nor ruled out.</p>
+{{end}}
 {{if .Stopped}}<p><b>Withdrawals are stopped:</b> the vault is paused.</p>{{end}}
 <p><a href="#who">Who can stop, move or change this money</a></p>
 </section>

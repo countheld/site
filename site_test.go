@@ -584,3 +584,33 @@ func TestPagesSayAtTheTopHowOldTheyAre(t *testing.T) {
 		}
 	}
 }
+
+// Money the check never looked for is told apart from money it looked for and did not see.
+func TestPagesSayWhatWasNeverLookedFor(t *testing.T) {
+	good := file("100", "50", "0", "0", "50")
+	with := func(list string) string {
+		return strings.Replace(good, `"also_owed":[]`, `"also_owed":[],"not_followed":`+list, 1)
+	}
+	const sentence = "never looked for: the vault says <b>40.00 USDC</b> is with"
+	for name, tt := range map[string]struct {
+		raw  string
+		want bool
+	}{
+		"a strategy not followed":           {with(`[{"contract":"CSTRATEGY","amount":"40"}]`), true},
+		"none":                              {with("[]"), false},
+		"a file that says nothing about it": {good, false},
+	} {
+		dir := t.TempDir()
+		page := vaultPage{Vault: registry.Vault{ID: "a", Name: "A", Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: one(t, tt.raw)}
+		if err := build(dir, []vaultPage{page}, nil); err != nil {
+			t.Fatal(err)
+		}
+		if got := contents(t, dir, "vault/a/index.html"); strings.Contains(got, sentence) != tt.want {
+			t.Errorf("%s: said %v, want %v", name, !tt.want, tt.want)
+		}
+	}
+	// An amount left out must not look like zero.
+	if _, err := readResults(strings.NewReader(with(`[{"contract":"CSTRATEGY"}]`))); err == nil {
+		t.Error("an unchecked amount with no number was taken")
+	}
+}
