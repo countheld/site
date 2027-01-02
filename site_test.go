@@ -591,12 +591,14 @@ func TestPagesSayWhatWasNeverLookedFor(t *testing.T) {
 	with := func(list string) string {
 		return strings.Replace(good, `"also_owed":[]`, `"also_owed":[],"not_followed":`+list, 1)
 	}
-	const sentence = "never looked for: the vault says <b>40.00 USDC</b> is with"
+	const sentence = "so it is neither confirmed nor ruled out: <b>40.00 USDC</b> with "
 	for name, tt := range map[string]struct {
 		raw  string
 		want bool
 	}{
 		"a strategy not followed":           {with(`[{"contract":"CSTRATEGY","amount":"40"}]`), true},
+		"two of them":                       {with(`[{"contract":"CSTRATEGY","amount":"40"},{"contract":"CANOTHER","amount":"1"}]`), true},
+		"under a cent":                      {with(`[{"contract":"CSTRATEGY","amount":"0.0000007"}]`), false},
 		"none":                              {with("[]"), false},
 		"a file that says nothing about it": {good, false},
 	} {

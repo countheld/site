@@ -183,12 +183,9 @@ type Report struct {
 	} `json:"places"`
 	// NotFollowed is what the vault says is with contracts whose books the check cannot read. It is part of NotShown,
 	// and was never looked for.
-	NotFollowed []struct {
-		Contract string `json:"contract"`
-		Amount   Amount `json:"amount"`
-	} `json:"not_followed"`
-	AlsoSeen []Holding `json:"also_seen"`
-	AlsoOwed []Holding `json:"also_owed"`
+	NotFollowed []Part    `json:"not_followed"`
+	AlsoSeen    []Holding `json:"also_seen"`
+	AlsoOwed    []Holding `json:"also_owed"`
 	// OtherWorth is what the priced holdings come to, less priced debts. It is no part of what was seen.
 	OtherWorth *Amount `json:"other_worth"`
 	PriceError string  `json:"price_error"`
@@ -234,6 +231,19 @@ func share(amount, claimed *big.Rat) float64 {
 	n := new(big.Int).Mul(of.Num(), big.NewInt(1000))
 	n.Quo(n, of.Denom())
 	return min(max(float64(n.Int64())/10, 0), 100)
+}
+
+// Part is an amount a vault says is with one contract.
+type Part struct {
+	Contract string `json:"contract"`
+	Amount   Amount `json:"amount"`
+}
+
+// Unchecked is NotFollowed without amounts under a cent, which a strategy's rounding leaves behind and which would be
+// written as 0.00.
+func (r Report) Unchecked() []Part {
+	cent := big.NewRat(1, 100)
+	return slices.DeleteFunc(slices.Clone(r.NotFollowed), func(p Part) bool { return p.Amount.value.Cmp(cent) < 0 })
 }
 
 // Seen is how much of the claim can be seen, from 0 to 100.
