@@ -5,17 +5,30 @@
 [![Built for Stellar](https://img.shields.io/badge/built%20for-Stellar-000000?logo=stellar&logoColor=white)](https://stellar.org)
 [![Soroban](https://img.shields.io/badge/reads-Soroban%20vaults-7B61FF)](https://developers.stellar.org/docs/build/smart-contracts/overview)
 [![CI](https://github.com/countheld/site/actions/workflows/ci.yml/badge.svg)](https://github.com/countheld/site/actions/workflows/ci.yml)
+[![Daily run](https://github.com/countheld/site/actions/workflows/publish.yml/badge.svg)](https://github.com/countheld/site/actions/workflows/publish.yml)
 ![Network](https://img.shields.io/badge/network-Stellar%20mainnet%2C%20read%20only-blue)
 ![Status](https://img.shields.io/badge/status-early%2C%20not%20audited-orange)
 [![Licence](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
-**Built for Stellar.** **[See the live page](https://countheld.github.io/site/)** · **[How to read a vault page](https://countheld.github.io/site/guide/)** · **Documentation:** [See it on your computer](#see-it-on-your-computer) · [How the page stays fair](#how-the-page-stays-fair) · [Limits](#what-the-page-cannot-tell-you) · [How it works](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
+**Built for Stellar.** **[See the live page](https://countheld.github.io/site/)** · **[How to read a vault page](https://countheld.github.io/site/guide/)** · **Documentation:** [Why this exists](#why-this-exists) · [How fresh it is](#how-fresh-it-is) · [See it on your computer](#see-it-on-your-computer) · [How the page stays fair](#how-the-page-stays-fair) · [Limits](#what-the-page-cannot-tell-you) · [How it works](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 The web page that shows what each Stellar vault says it has, how much of that anyone can see, and who can stop, move or
 change it.
 
-The numbers come from the [checker](https://github.com/countheld/checker). The list of vaults comes from the
-[registry](https://github.com/countheld/registry). This repository only turns them into pages.
+## Why this exists
+
+The checker can already answer how much of a vault's total can be seen, but only for someone who can run a program.
+The person deciding whether to put money in a vault should not have to. This repository turns the answers into pages
+that need no account, no wallet and no scripts, keeps each day's reading, and publishes the same figures as a file for
+other programs.
+
+## The three parts
+
+| Repository | What it does |
+|---|---|
+| [registry](https://github.com/countheld/registry) | says which vaults to read, and where each one's total comes from |
+| [checker](https://github.com/countheld/checker) | reads each vault on Stellar and works out what can be seen |
+| **site** (this one) | turns those answers into the [web page](https://countheld.github.io/site/), once a day |
 
 ## Who it is for
 
@@ -35,11 +48,17 @@ go run .                              # writes the site to public/
 
 Then open `public/index.html`.
 
-## The daily run
+## How fresh it is
 
-The page is read again every day at 05:17 UTC, and each page shows when. GitHub switches a daily run off after 60 days
-with no activity in the repository, and tells the maintainer by email. Until it is switched on again on the Actions tab,
-the page keeps its old date.
+The page is a record of the last time it was read, not a live view. It is read again every day: the run is set for
+05:17 UTC, and GitHub may start it hours late. It is also read again when this repository changes.
+
+- **Each page shows when it was read.** Check that date first. The pages have no scripts, so they cannot warn you
+  themselves that they are old.
+- **The daily run badge** above opens the list of runs, with whether each one succeeded. A failed run does not always
+  mean the page is old: the last check runs after publishing, and fails the run so that someone looks.
+- **GitHub switches a daily run off** after 60 days with no activity in the repository, and tells the maintainer by
+  email. Until it is switched on again on the Actions tab, the page keeps its old date.
 
 ## How the page stays fair
 
@@ -66,7 +85,7 @@ the page keeps its old date.
 
 ## What the page cannot tell you
 
-- **What is true now.** Vaults are read once a day, and numbers can change a minute later. Each page shows when.
+- **What is true now.** Numbers can change a minute after they are read. Each page shows when that was.
 - **Anything the checker cannot see.** Its [limits](https://github.com/countheld/checker#what-it-cannot-see) are this
   page's limits.
 - **Whether a vault is safe.** It shows where money can be seen, not what may happen to it.
