@@ -8,13 +8,16 @@ For people changing the code. What the pages mean is in the [README](README.md).
 checker -json          reads every vault on Stellar mainnet      -> latest.json
 curl history.json      the days published last time              -> previous.json
 go run . -history ...  builds the pages and adds today           -> public/
+  -before ...          with the data.json published last time, to keep what an unread vault last said
 GitHub Pages           puts public/ online
 go run . -check        fails the run when someone should look, comparing who can change each vault
                        with the data.json published last time
 ```
 
 `.github/workflows/publish.yml` does this every day and on every change to `main`. There is no database and no server.
-Beside the pages, `public/` holds `history.json` and `data.json`, the checker's file as it was written.
+Beside the pages, `public/` holds `history.json` and `data.json`. `data.json` is the checker's file as it was written,
+with one addition: a vault that was not read, or whose powers were not, keeps under `last_control` who could change it
+when that was last read. The next run compares against it, so a change made during an outage is still noticed.
 The checker is used at the version written in `go.mod`, and so is the [registry](https://github.com/countheld/registry).
 
 ## The parts

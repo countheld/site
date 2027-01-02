@@ -15,11 +15,11 @@ import (
 func main() {
 	data := flag.String("data", "latest.json", "file made by the checker with -json")
 	previous := flag.String("history", "", "history.json as published last time, if there is one")
-	before := flag.String("before", "", "data.json as published last time, for -check to compare with")
+	before := flag.String("before", "", "data.json as published last time, to tell whether who can change a vault is the same")
 	out := flag.String("out", "public", "folder to write the site to")
 	check := flag.Bool("check", false, "write no site; fail if a vault needs someone to look at it")
 	flag.Parse()
-	job := func() error { return run(*data, *previous, *out) }
+	job := func() error { return run(*data, *previous, *before, *out) }
 	if *check {
 		job = func() error { return needsLooking(*data, *before) }
 	}
@@ -29,7 +29,7 @@ func main() {
 	}
 }
 
-func run(data, previous, out string) error {
+func run(data, previous, before, out string) error {
 	raw, err := os.ReadFile(data)
 	if err != nil {
 		return err
@@ -61,6 +61,15 @@ func run(data, previous, out string) error {
 	if err := os.WriteFile(filepath.Join(out, "history.json"), days, 0o644); err != nil {
 		return err
 	}
-	// The same numbers for other programs, exactly as the checker wrote them.
+	// The same numbers for other programs, as the checker wrote them, with who could last change a vault not read now.
+	if before != "" {
+		old, err := os.ReadFile(before)
+		if err != nil {
+			return err
+		}
+		if raw, err = keepControl(raw, old); err != nil {
+			return err
+		}
+	}
 	return os.WriteFile(filepath.Join(out, "data.json"), raw, 0o644)
 }

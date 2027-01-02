@@ -29,23 +29,70 @@ func (c control) holders() []string {
 	return lines
 }
 
+// lastControl is the field of a published result that holds who could change a vault when that was last read.
+const lastControl = "last_control"
+
 // earlier reads who could change each vault from the file published last time. It asks no more of that file than
 // this, so that an older one can still be compared.
 func earlier(raw []byte) (map[string]control, error) {
 	var list []struct {
 		ID     string   `json:"id"`
 		Report *control `json:"report"`
+		Last   *control `json:"last_control"`
 	}
 	if err := json.Unmarshal(raw, &list); err != nil {
 		return nil, fmt.Errorf("reading the file published last time: %w", err)
 	}
 	found := map[string]control{}
 	for _, result := range list {
-		if result.Report != nil {
+		switch {
+		case result.Report != nil && len(result.Report.Powers) > 0:
 			found[result.ID] = *result.Report
+		case result.Last != nil:
+			found[result.ID] = *result.Last
 		}
 	}
 	return found, nil
+}
+
+// keepControl returns the checker's file as it is to be published. A vault that was not read this time, or whose
+// powers were not, keeps who could change it when that was last read. Without this, a change made during an outage
+// would never be compared with anything, and so never be said. The file is returned as it was when there is nothing
+// to keep.
+func keepControl(raw, before []byte) ([]byte, error) {
+	last, err := earlier(before)
+	if err != nil {
+		return nil, err
+	}
+	var list []map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &list); err != nil {
+		return nil, fmt.Errorf("reading the checker's file: %w", err)
+	}
+	kept := false
+	for _, result := range list {
+		var id string
+		if err := json.Unmarshal(result["id"], &id); err != nil {
+			return nil, fmt.Errorf("reading the checker's file: a vault's id: %w", err)
+		}
+		var now control
+		if report, ok := result["report"]; ok {
+			if err := json.Unmarshal(report, &now); err != nil {
+				return nil, fmt.Errorf("%s: %w", id, err)
+			}
+		}
+		was, ok := last[id]
+		if !ok || len(now.Powers) > 0 {
+			continue
+		}
+		if result[lastControl], err = json.Marshal(was); err != nil {
+			return nil, err
+		}
+		kept = true
+	}
+	if !kept {
+		return raw, nil
+	}
+	return json.MarshalIndent(list, "", "  ")
 }
 
 // listed says whether the lines speak of the same kind of power as line does.

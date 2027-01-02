@@ -132,7 +132,7 @@ func TestEachRunAddsToTheHistory(t *testing.T) {
 	}
 	previous := saved(t, `{"`+vaults[0].ID+`":[{"date":"2026-12-25","claimed":"5","not_shown":"5"}]}`)
 	out := t.TempDir()
-	if err := run(data, previous, out); err != nil {
+	if err := run(data, previous, "", out); err != nil {
 		t.Fatal(err)
 	}
 	history, err := readHistory(filepath.Join(out, "history.json"))
@@ -144,7 +144,7 @@ func TestEachRunAddsToTheHistory(t *testing.T) {
 	}
 
 	bad := t.TempDir()
-	if err := run(data, saved(t, "nonsense"), bad); err == nil {
+	if err := run(data, saved(t, "nonsense"), "", bad); err == nil {
 		t.Error("a bad history did not stop the run")
 	}
 	if _, err := os.Stat(filepath.Join(bad, "history.json")); err == nil {

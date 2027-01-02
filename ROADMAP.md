@@ -33,3 +33,4 @@
 - [x] 1.29 Saying which answers rest on what a maker published, and that pool money is lent on (2 Jan 2027)
 - [x] 1.30 Saying in the README why the pages exist and how to tell how old they are (2 Jan 2027)
 - [x] 1.31 The front page and each vault's page say at the top when they were read, and when to call that old (2 Jan 2027)
+- [x] 1.32 Noticing a change in who can change a vault that happened while it could not be read (2 Jan 2027)

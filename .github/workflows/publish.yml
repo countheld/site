@@ -50,7 +50,7 @@ jobs:
         run: |
           curl -fsS --retry 3 -o previous.json "$SITE/history.json?run=$GITHUB_RUN_ID"
           curl -fsS --retry 3 -o before.json "$SITE/data.json?run=$GITHUB_RUN_ID"
-      - run: go run . -history previous.json
+      - run: go run . -history previous.json -before before.json
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: public

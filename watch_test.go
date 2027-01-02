@@ -55,3 +55,35 @@ func TestAChangeInWhoCanIsSaid(t *testing.T) {
 		t.Errorf("an approved amount moves with use, and got %q", got)
 	}
 }
+
+// A vault that could not be read says nothing about who can change it. What was last read is kept until it can be
+// read again, so that a change made meanwhile is still said.
+func TestAChangeDuringAnOutageIsStillSaid(t *testing.T) {
+	unread := []byte(`[{"id":"a","error":"the server did not answer"}]`)
+	published := []byte(with(onePower))
+	for run := range 2 {
+		var err error
+		if published, err = keepControl(unread, published); err != nil {
+			t.Fatalf("outage, run %d: %v", run, err)
+		}
+		if !strings.Contains(string(published), "the server did not answer") {
+			t.Fatalf("outage, run %d: the reason is gone: %s", run, published)
+		}
+	}
+	err := needsLooking(saved(t, with(twoOfThree)), saved(t, string(published)))
+	if err == nil || !strings.Contains(err.Error(), "not what it was") {
+		t.Errorf("a change during an outage: got %v", err)
+	}
+	if err := needsLooking(saved(t, with(onePower)), saved(t, string(published))); err != nil {
+		t.Errorf("nothing changed during an outage, and got %v", err)
+	}
+
+	// When everything was read, the file is published exactly as the checker wrote it.
+	raw := []byte(with(onePower))
+	if got, err := keepControl(raw, published); err != nil || string(got) != string(raw) {
+		t.Errorf("all read: %v, %s", err, got)
+	}
+	if _, err := keepControl(raw, []byte("nonsense")); err == nil {
+		t.Error("a file from last time that cannot be read was taken as saying nothing")
+	}
+}

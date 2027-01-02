@@ -438,13 +438,13 @@ func TestRun(t *testing.T) {
 	if err := os.WriteFile(data, []byte(raw), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := run(data, "", out); err != nil {
+	if err := run(data, "", "", out); err != nil {
 		t.Fatal(err)
 	}
 	if contents(t, out, "data.json") != raw {
 		t.Error("data.json is not what the checker wrote")
 	}
-	if err := run(filepath.Join(dir, "nope.json"), "", out); err == nil {
+	if err := run(filepath.Join(dir, "nope.json"), "", "", out); err == nil {
 		t.Error("no error for a file that is not there")
 	}
 }
