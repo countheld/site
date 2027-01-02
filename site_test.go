@@ -358,8 +358,14 @@ func TestPagesSayPoolMoneyIsLentOn(t *testing.T) {
 		if err := build(dir, []vaultPage{page}, nil); err != nil {
 			t.Fatal(err)
 		}
-		if got := contents(t, dir, "vault/a/index.html"); strings.Contains(got, "lent on to borrowers") != lent {
-			t.Errorf("money in a pool %v, and the page says otherwise", lent)
+		for _, name := range []string{"index.html", "vault/a/index.html"} {
+			got := contents(t, dir, name)
+			if name == "index.html" {
+				got, _, _ = strings.Cut(got, `id="how"`) // what is said about every vault is not about this one
+			}
+			if strings.Contains(got, "lent on to borrowers") != lent {
+				t.Errorf("%s: money in a pool %v, and the page says otherwise", name, lent)
+			}
 		}
 	}
 }
