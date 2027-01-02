@@ -320,6 +320,7 @@ func TestPagesSayWhenTheCodeChanged(t *testing.T) {
 func TestPagesSayWhoCanChangeAVault(t *testing.T) {
 	powers := `"powers":[{"can":"stop_withdrawals","by":{"address":"` + anAccount + `","signatures":2,"keys":3},"approved":"0"},
 		{"can":"send_out","note":"Nothing sends it.","source":"https://example.com/roles"},
+		{"can":"change_fee","note":"No fee setting."},
 		{"can":"replace_code","by":{"address":"` + anAccount + `","signatures":1,"keys":1,"through":"` + aContract + `"}}],
 		"powers_cover":"This is about one contract.","withdrawals_stopped":true,`
 	for name, tt := range map[string]struct {
@@ -327,7 +328,8 @@ func TestPagesSayWhoCanChangeAVault(t *testing.T) {
 		onList, onPage []string
 	}{
 		"read": {with(powers), []string{"Withdrawals are stopped"}, []string{"Withdrawals are stopped", "Stop withdrawals", "2 signatures, of 3 keys",
-			"Approved to pay out now: 0.00 USDC", "Send the money out", "<td>Nobody</td>", "https://example.com/roles", "Replace the code",
+			"Approved to pay out now: 0.00 USDC", "Send the money out",
+			"<td>Nobody<br><small>Going by what is published, not read from the chain</small></td>", "<td>Nobody</td>", "https://example.com/roles", "Replace the code",
 			"public/account/" + anAccount, "through <a href", "public/contract/" + aContract, "This is about one contract.", "change everything else"}},
 		"code not read": {file("100", "50", "0", "0", "50"), nil, []string{"powers we have not read"}},
 	} {
@@ -343,6 +345,21 @@ func TestPagesSayWhoCanChangeAVault(t *testing.T) {
 					t.Errorf("%s: %s does not have %q", name, path, want)
 				}
 			}
+		}
+	}
+}
+
+// Money in a lending pool is counted as seen, so the page has to say that it is lent on and may not be there to take.
+func TestPagesSayPoolMoneyIsLentOn(t *testing.T) {
+	inPool := strings.Replace(file("100", "0", "0", "100", "0"), `"places":[]`, `"places":[{"contract":"`+aContract+`","amount":"100"}]`, 1)
+	for raw, lent := range map[string]bool{inPool: true, file("100", "100", "0", "0", "0"): false} {
+		page := vaultPage{Vault: registry.Vault{ID: "a", Name: "A", Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: one(t, raw)}
+		dir := t.TempDir()
+		if err := build(dir, []vaultPage{page}, nil); err != nil {
+			t.Fatal(err)
+		}
+		if got := contents(t, dir, "vault/a/index.html"); strings.Contains(got, "lent on to borrowers") != lent {
+			t.Errorf("money in a pool %v, and the page says otherwise", lent)
 		}
 	}
 }

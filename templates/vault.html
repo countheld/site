@@ -20,6 +20,7 @@
 {{end}}{{if not .Borrowed.Zero}}<tr><th scope="row"><span class="swatch"></span>Borrowed by those wallets, taken off</th><td>{{.Borrowed.Full}}</td></tr>
 {{end}}<tr class="total"><th scope="row"><span class="swatch"></span>Not shown{{if eq .Bound "At least "}}, at most{{else if eq .Bound "At most "}}, at least{{end}}</th><td>{{.NotShown.Full}}</td></tr>
 </table>
+{{if .Places}}<p class="note">The money in lending pools is lent on to borrowers. What is seen is each pool's record of what it owes, and it can be taken out only while the pool has enough that is not borrowed.</p>{{end}}
 {{if not .NotShown.Zero}}<p class="note">"Not shown" does not mean the money is gone. It means this check cannot see where it is.</p>{{end}}
 {{if .Stopped}}<p><b>Withdrawals are stopped:</b> the vault is paused.</p>{{end}}
 <p><a href="#who">Who can stop, move or change this money</a></p>
@@ -27,7 +28,7 @@
 <section id="who"><h2>Who can change it</h2>
 {{if .Powers}}<p>What can be done to the money without asking the people who put it in, and whose signature the network asks for. <a href="{{$.Root}}guide/">What these words mean</a></p>
 <table class="powers">{{range .Powers}}
-<tr><th scope="row">{{.Name}}{{with .Note}}<br><small>{{.}}</small>{{end}}{{with .Source}}<br><small><a href="{{.}}">Where this comes from</a></small>{{end}}</th><td>{{with .By}}{{.Count}}<br><small><a href="{{explorer .Address}}">{{short .Address}}</a>{{with .Through}}, through <a href="{{explorer .}}">{{short .}}</a>{{end}}</small>{{else}}Nobody{{end}}{{with .Approved}}<br><small>Approved to pay out now: {{.Full}} {{$asset}}</small>{{end}}</td></tr>{{end}}
+<tr><th scope="row">{{.Name}}{{with .Note}}<br><small>{{.}}</small>{{end}}{{with .Source}}<br><small><a href="{{.}}">Where this comes from</a></small>{{end}}</th><td>{{with .By}}{{.Count}}<br><small><a href="{{explorer .Address}}">{{short .Address}}</a>{{with .Through}}, through <a href="{{explorer .}}">{{short .}}</a>{{end}}</small>{{else}}Nobody{{if .Source}}<br><small>Going by what is published, not read from the chain</small>{{end}}{{end}}{{with .Approved}}<br><small>Approved to pay out now: {{.Full}} {{$asset}}</small>{{end}}</td></tr>{{end}}
 </table>
 {{with .PowersCover}}<p>{{.}}</p>
 {{end}}{{if .Replaceable}}<p class="note">Whoever can replace the code can change everything else about the vault.</p>
