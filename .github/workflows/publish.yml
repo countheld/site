@@ -19,7 +19,9 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Each vault has up to two minutes, and they are read one at a time. A slow server must not end the run before the
+    # vaults it did answer are published.
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.again.outputs.page_url }}
