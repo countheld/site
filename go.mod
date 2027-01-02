@@ -2,7 +2,7 @@ module github.com/countheld/site
 
 go 1.25.0
 
-require github.com/countheld/registry v0.0.0-20270102045141-648ed35d93cd
+require github.com/countheld/registry v0.0.0-20270102050300-27e12d452153
 
 require (
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect

@@ -2,8 +2,8 @@ github.com/cenkalti/backoff/v4 v4.3.0 h1:MyRJ/UdXutAwSAT+s3wNd7MfTIcy71VQueUuFK3
 github.com/cenkalti/backoff/v4 v4.3.0/go.mod h1:Y3VNntkOUPxTVeUxJ/G5vcM//AlwfmyYozVcomhLiZE=
 github.com/countheld/checker v0.0.0-20270102025857-a59360c7794c h1:IKJmvFImh6PPHkI6/9PhCq8fiMeHvMFH/+BWs8rOPo8=
 github.com/countheld/checker v0.0.0-20270102025857-a59360c7794c/go.mod h1:Iw4iE1CtBt2AAtn/m5bWfBKliIOw/pJk65z0omPfN9c=
-github.com/countheld/registry v0.0.0-20270102045141-648ed35d93cd h1:s3zFI/twNcaxd+yquY9EKPti5f7Aa3LOm3rXx5oUDho=
-github.com/countheld/registry v0.0.0-20270102045141-648ed35d93cd/go.mod h1:QVN9U8Ra85QebZiILr91fxWgXNp5gZAzXp4LgBaiucQ=
+github.com/countheld/registry v0.0.0-20270102050300-27e12d452153 h1:f8PuL8yemfTXmL5bHNbEkgu+TIgGl6T9kepOkfM19ow=
+github.com/countheld/registry v0.0.0-20270102050300-27e12d452153/go.mod h1:QVN9U8Ra85QebZiILr91fxWgXNp5gZAzXp4LgBaiucQ=
 github.com/creachadair/jrpc2 v1.2.0 h1:SXr0OgnwM0X18P+HccJP0uT3KGSDk/BCSRlJBvE2bMY=
 github.com/creachadair/jrpc2 v1.2.0/go.mod h1:66uKSdr6tR5ZeNvkIjDSbbVUtOv0UhjS/vcd8ECP7Iw=
 github.com/creachadair/mds v0.13.4 h1:RgU0MhiVqkzp6/xtNWhK6Pw7tDeaVuGFtA0UA2RBYvY=
