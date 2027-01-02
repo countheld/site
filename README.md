@@ -53,8 +53,8 @@ Then open `public/index.html`.
 The page is a record of the last time it was read, not a live view. It is read again every day: the run is set for
 05:17 UTC, and GitHub may start it hours late. It is also read again when this repository changes.
 
-- **Each page shows when it was read.** Check that date first. The pages have no scripts, so they cannot warn you
-  themselves that they are old.
+- **The front page and each vault's page say at the top when they were read.** Check that date first: after two days,
+  treat the numbers as out of date. The pages have no scripts, so they cannot work out their own age.
 - **The daily run badge** above opens the list of runs, with whether each one succeeded. A failed run does not always
   mean the page is old: the last check runs after publishing, and fails the run so that someone looks.
 - **GitHub switches a daily run off** after 60 days with no activity in the repository, and tells the maintainer by

@@ -566,3 +566,21 @@ func TestAPublishedPriceIsShownBesideTheNumberAndNotInIt(t *testing.T) {
 		t.Error("a price with its worth left out was accepted")
 	}
 }
+
+// The pages cannot work out their own age, so each says at the top when it was read and when to call that old.
+func TestPagesSayAtTheTopHowOldTheyAre(t *testing.T) {
+	pages := []vaultPage{{Vault: registry.Vault{ID: "a", Name: "Vault A", Manager: "Maker",
+		Contract: "CCL3WITWFFXIHV2I52ECV5DPIEOFSTU3PBPR53ILPLF2IP5KHECXRUTY"}, Report: one(t, file("100", "50", "0", "0", "50"))}}
+	dir := t.TempDir()
+	if err := build(dir, pages, nil); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"index.html", "vault/a/index.html"} {
+		top, _, _ := strings.Cut(contents(t, dir, name), "</section>")
+		for _, want := range []string{"Read 26 December 2026, 14:00 UTC", "more than two days ago", "out of date"} {
+			if !strings.Contains(top, want) {
+				t.Errorf("the top of %s does not have %q", name, want)
+			}
+		}
+	}
+}

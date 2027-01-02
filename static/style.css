@@ -11,6 +11,7 @@ h2{font-size:25px;line-height:1.2;letter-spacing:-.01em;margin:0 0 8px}
 p{margin:0 0 12px;max-width:66ch}
 .top{background:var(--tape);color:#15130c;padding-block:clamp(24px,5vw,56px) 44px;background-image:repeating-linear-gradient(90deg,var(--tick) 0 2px,transparent 2px 20px),repeating-linear-gradient(90deg,var(--tick) 0 3px,transparent 3px 100px);background-size:100% 12px,100% 24px;background-repeat:no-repeat;background-position:0 100%}
 .top>p{font-size:19px;max-width:54ch}
+.top>.age{font-size:16px}
 .swatch{display:inline-block;width:26px;height:14px;border:2px solid var(--tick);vertical-align:-1px;margin-right:8px;background:#fff}
 .key .swatch{margin-left:0}.key .swatch+.swatch,.key .swatch:last-of-type{margin-left:18px}.key .seen{background:var(--tape) repeating-linear-gradient(90deg,var(--tick) 0 1.5px,transparent 1.5px 6px) 0 0/100% 5px no-repeat}
 .swatch.own{background:var(--tape)}.swatch.wallet{background:var(--wallet)}.swatch.other{background:var(--other)}
